@@ -52,10 +52,10 @@ export default async function GalleryPage({
     if (!(error instanceof GallerySigningError)) throw error
     const { t } = await getServerTranslations()
     return (
-      <main className='mx-auto flex w-full max-w-7xl flex-1 flex-col p-4 sm:p-8'>
+      <main className='mx-auto flex w-full max-w-7xl flex-1 flex-col p-4 sm:p-5'>
         <div
           role='alert'
-          className='rounded-2xl border border-red-200 bg-red-50 p-6 text-red-800'>
+          className='rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800'>
           <h1 className='mb-2 font-serif text-xl font-semibold'>
             {t('galleryLoadErrorTitle')}
           </h1>
@@ -83,7 +83,7 @@ export default async function GalleryPage({
   ])
 
   return (
-    <main className='mx-auto flex w-full max-w-7xl flex-1 flex-col p-4 sm:p-8'>
+    <main className='mx-auto flex w-full max-w-7xl flex-1 flex-col p-4 sm:p-5'>
       <GalleryClient
         items={items}
         page={page}

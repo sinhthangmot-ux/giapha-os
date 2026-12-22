@@ -1,53 +1,55 @@
 ---
 version: alpha
 name: GiaPha-OS
-description: A modern, elegant, and secure open-source family tree platform designed for Vietnamese families to preserve their lineage and heritage.
+description: An open-source family tree platform for Vietnamese families, styled after the traditional village: rice-paper cream, lacquer red, bronze gold.
 colors:
-  primary: '#1c1917'
-  secondary: '#57534e'
-  tertiary: '#d97706'
-  neutral: '#fafaf9'
-  surface: '#ffffff'
-  border: '#e7e5e4'
-  error: '#dc2626'
+  primary: '#2b2016'
+  secondary: '#5e4d36'
+  tertiary: '#d9a22e'
+  neutral: '#fbf6ea'
+  surface: '#fffdf7'
+  border: '#e8d9b9'
+  error: '#b3261e'
+  lacquer: '#9b2a1c'
+  bronze: '#b8872b'
 typography:
   headline-display:
-    fontFamily: Playfair Display
+    fontFamily: Noto Serif
     fontSize: 64px
     fontWeight: 600
     lineHeight: 1.1
   headline-lg:
-    fontFamily: Playfair Display
+    fontFamily: Noto Serif
     fontSize: 30px
     fontWeight: 600
     lineHeight: 1.2
   headline-md:
-    fontFamily: Playfair Display
+    fontFamily: Noto Serif
     fontSize: 24px
     fontWeight: 600
     lineHeight: 1.3
   body-lg:
-    fontFamily: Inter
+    fontFamily: Be Vietnam Pro
     fontSize: 14px
     fontWeight: 400
     lineHeight: 1.5
   body-md:
-    fontFamily: Inter
+    fontFamily: Be Vietnam Pro
     fontSize: 14px
     fontWeight: 400
     lineHeight: 1.5
   body-sm:
-    fontFamily: Inter
+    fontFamily: Be Vietnam Pro
     fontSize: 14px
     fontWeight: 400
     lineHeight: 1.4
   label-lg:
-    fontFamily: Inter
+    fontFamily: Be Vietnam Pro
     fontSize: 14px
     fontWeight: 600
     lineHeight: 1.4
   label-md:
-    fontFamily: Inter
+    fontFamily: Be Vietnam Pro
     fontSize: 14px
     fontWeight: 500
     lineHeight: 1.4
@@ -71,12 +73,12 @@ spacing:
   margin: 32px
 components:
   button-primary:
-    backgroundColor: '{colors.primary}'
+    backgroundColor: '{colors.lacquer}'
     textColor: '{colors.surface}'
     rounded: '{rounded.xl}'
     padding: 16px
   button-primary-hover:
-    backgroundColor: '#292524'
+    backgroundColor: '#8f2519'
   button-amber:
     backgroundColor: '{colors.tertiary}'
     textColor: '{colors.primary}'
@@ -109,7 +111,7 @@ components:
 
 GiaPha-OS is a modern and secure open-source family tree platform for Vietnamese families to preserve, trace, and pass down lineage, history, and cultural traditions. The interface balances professional clarity with visual indicators of respect and tradition.
 
-The visual language uses warm limestone backgrounds, crisp typography, restrained amber accents, and clear grouping. Every screen should feel calm, legible, and easy to scan.
+The visual language is the Vietnamese village (làng quê): rice-paper (giấy dó) cream backgrounds, lacquer-red actions, bronze-gold highlights, a meander (hồi văn) strip on headers and footers, and a village scene (đình, cây đa, tre, ruộng) on the landing page. Every screen should feel calm, legible, and easy to scan.
 
 ## Core UI rules
 
@@ -121,6 +123,14 @@ The visual language uses warm limestone backgrounds, crisp typography, restraine
 - Optically align spacing around text. Account for line height; vertical spacing is typically slightly smaller than horizontal spacing.
 - Never combine a border with a drop shadow. Use a border for definition or a shadow for elevation, not both on the same element.
 - Use concentric border radii. When borders or rings are separated by `8px` or less, the outer radius equals the inner radius plus the padding between them. Circular elements remain `rounded-full`.
+
+## Palette mapping
+
+Tailwind's `stone` scale is re-tinted to warm paper and wood brown, and `amber` to gold-to-lacquer red, in `app/globals.css`. Existing `stone-*` and `amber-*` classes therefore render in the village palette; do not hard-code other hues. Filled primary actions use `bg-lacquer` with `text-amber-50`.
+
+## Mobile and home-screen install
+
+The app is installed from the browser ("Add to Home Screen"), not an app store. Keep the manifest, `viewportFit: cover` and safe-area padding (`safe-top`, `safe-bottom`) working. On screens under `md`, `components/BottomNav.tsx` is the main navigation (labels are 12px, the one exception to the 14px rule). Touch targets are at least 44px (`@media (pointer: coarse)`). `components/InstallPrompt.tsx` shows the install button on Android and the Share-sheet steps on iOS Safari.
 
 ## Colors
 

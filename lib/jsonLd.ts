@@ -12,15 +12,17 @@ export type JsonLd = Record<string, unknown>
  */
 export function websiteJsonLd({
   description,
-  locale
+  locale,
+  siteName = config.siteName
 }: {
   description: string
   locale: Locale
+  siteName?: string
 }): JsonLd {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    name: config.siteName,
+    name: siteName,
     url: config.siteUrl,
     description,
     inLanguage: locale

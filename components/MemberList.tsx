@@ -143,7 +143,7 @@ export default function MemberList({
 
       {(searchTerm || filterOption !== 'all') && (
         <p
-          className='-mt-4 mb-6 px-1 text-sm text-stone-500'
+          className='-mt-4 mb-4 px-1 text-sm text-stone-500'
           aria-live='polite'>
           {t('showingMembers', {
             shown: filteredPersons.length,
@@ -166,7 +166,7 @@ export default function MemberList({
               personMap={personMap}
             />
           ) : (
-            <div className='grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3'>
+            <div className='grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'>
               {shown.map((person) => (
                 <div
                   key={person.id}
@@ -177,7 +177,7 @@ export default function MemberList({
             </div>
           )
         ) : (
-          <div className='flex flex-col items-center gap-3 py-12 text-center'>
+          <div className='flex flex-col items-center gap-3 py-8 text-center'>
             <p className='text-sm text-stone-500'>
               {initialPersons.length > 0
                 ? t('noMatchingMembers')
@@ -208,7 +208,7 @@ export default function MemberList({
         )}
 
         {remaining > 0 && (
-          <div className='mt-8 flex flex-col items-center gap-3'>
+          <div className='mt-5 flex flex-col items-center gap-3'>
             <p className='text-sm text-stone-500' aria-live='polite'>
               {t('membersShownOfTotal', {
                 shown: shown.length,

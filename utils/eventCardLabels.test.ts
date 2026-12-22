@@ -8,8 +8,10 @@ import {
 
 import {
   daysUntilLabel,
+  eventDateCalendars,
   eventTitle,
   formatEventDateLabel,
+  formatEventDateNote,
   getEventYearsInfo
 } from './eventCardLabels'
 import { computeEvents, type FamilyEvent } from './eventHelpers'
@@ -75,7 +77,6 @@ describe('formatEventDateLabel', () => {
       t
     )
     expect(solar).toEndWith('recurringYearlySuffix')
-    expect(solar).not.toContain('lunarDateSuffix')
     const lunar = formatEventDateLabel(
       event({
         type: 'custom_event',
@@ -85,7 +86,7 @@ describe('formatEventDateLabel', () => {
       }),
       t
     )
-    expect(lunar).toContain('lunarDateSuffix:{"date":"10/03"}')
+    expect(lunar).toStartWith('calendarDateWithYear:')
     expect(lunar).toEndWith('recurringYearlySuffix')
     expect(
       formatEventDateLabel(
@@ -95,7 +96,7 @@ describe('formatEventDateLabel', () => {
     ).not.toContain('recurringYearlySuffix')
   })
 
-  test('death anniversary appends the lunar date without its suffix', () => {
+  test('death anniversary leads with the lunar date', () => {
     const label = formatEventDateLabel(
       event({
         type: 'death_anniversary',
@@ -104,8 +105,9 @@ describe('formatEventDateLabel', () => {
       }),
       t
     )
-    expect(label).toStartWith('calendarDate:')
-    expect(label).toEndWith('lunarDateSuffix:{"date":"12/02"}')
+    expect(label).toBe(
+      'calendarDateLunar:{"weekday":"weekdayThursday","date":"12/02lunarSuffix"}'
+    )
   })
 
   test('picks the weekday of the next occurrence', () => {
@@ -210,9 +212,7 @@ describe('formatEventDateLabel: leap month', () => {
       eventDateLabel: '01/06',
       lunarLabel: { day: 1, month: 6, leap: true }
     })
-    expect(formatEventDateLabel(leap, t)).toContain(
-      'lunarDateSuffix:{"date":"01/06leapMonth"}'
-    )
+    expect(formatEventDateLabel(leap, t)).toContain('01/06lunarSuffixleapMonth')
     for (const [locale, word] of [
       ['vi', 'nhuận'],
       ['en', 'leap']
@@ -221,7 +221,9 @@ describe('formatEventDateLabel: leap month', () => {
         (messages[locale][key] as string).replace(/\{(\w+)\}/g, (_, k) =>
           String(values?.[k as keyof typeof values] ?? '')
         )
-      expect(formatEventDateLabel(leap, tr)).toContain(`01/06 ${word})`)
+      expect(formatEventDateLabel(leap, tr)).toContain(
+        `01/06 ÂL ${word}`.replace(' ÂL', tr('lunarSuffix'))
+      )
     }
   })
 })
@@ -293,5 +295,39 @@ describe('eventTitle', () => {
 
   test('keeps the name of a custom event', () => {
     expect(eventTitle({ ...base, type: 'custom_event' }, t)).toBe('An')
+  })
+})
+
+describe('event date calendars', () => {
+  test('giỗ: lunar first, solar note; birthday: solar only; others: solar + lunar note', () => {
+    expect(eventDateCalendars('death_anniversary')).toEqual({
+      primary: 'lunar',
+      note: 'solar'
+    })
+    expect(eventDateCalendars('birthday')).toEqual({
+      primary: 'solar',
+      note: null
+    })
+    expect(eventDateCalendars('custom_event')).toEqual({
+      primary: 'solar',
+      note: 'lunar'
+    })
+  })
+
+  test('notes', () => {
+    expect(formatEventDateNote(event(), t)).toBeNull()
+    expect(
+      formatEventDateNote(
+        event({
+          type: 'death_anniversary',
+          lunarLabel: { day: 12, month: 2, leap: false }
+        }),
+        t
+      )
+    ).toBe('solarDateNote:{"date":"05/03/2026"}')
+    // 05/03/2026 = 17/01 âm lịch (derived when no lunarLabel is stored)
+    expect(formatEventDateNote(event({ type: 'custom_event' }), t)).toStartWith(
+      'lunarDateNote:'
+    )
   })
 })

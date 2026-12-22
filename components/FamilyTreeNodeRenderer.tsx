@@ -6,6 +6,7 @@ import { memo, useMemo, useSyncExternalStore } from 'react'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { Person } from '@/types'
 import { EXPORT_IGNORE_PROPS } from '@/utils/exportFilter'
+import { inLawOf } from '@/utils/styleHelpers'
 import type { CollapseStore } from '@/utils/treeCollapseStore'
 
 import FamilyNodeCard from './FamilyNodeCard'
@@ -114,6 +115,11 @@ const TreeNode = memo(function TreeNode({
             <div key={spouseData.person.id} className='relative flex'>
               <FamilyNodeCard
                 isRingVisible
+                inLaw={inLawOf(
+                  spouseData.person.gender,
+                  level,
+                  spouseData.person.is_in_law
+                )}
                 person={spouseData.person}
                 level={level}
               />

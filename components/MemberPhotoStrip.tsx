@@ -24,7 +24,7 @@ export default function MemberPhotoStrip({
   return (
     <section
       aria-labelledby='member-photos-title'
-      className='mt-6 rounded-2xl border border-stone-200/60 bg-white/60 p-4 sm:p-6 print:hidden'>
+      className='mt-4 rounded-2xl border border-stone-200/60 bg-white/60 p-4 sm:p-4 print:hidden'>
       <div className='mb-4 flex items-center justify-between gap-3'>
         <h2
           id='member-photos-title'

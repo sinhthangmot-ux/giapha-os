@@ -106,7 +106,7 @@ export default function GalleryLightbox({
 
         {/* Content Section */}
         <div className='flex max-h-[40vh] w-full flex-col overflow-y-auto bg-white lg:max-h-none lg:w-96'>
-          <div className='flex-1 p-6 sm:p-8'>
+          <div className='flex-1 p-4 sm:p-5'>
             <h2
               id={titleId}
               className='mb-4 text-2xl leading-tight font-semibold text-stone-800'>
@@ -114,14 +114,14 @@ export default function GalleryLightbox({
             </h2>
 
             {item.event_date && (
-              <div className='mb-6 flex items-center gap-2 border-b border-stone-100 pb-6 font-medium text-stone-500'>
+              <div className='mb-4 flex items-center gap-2 border-b border-stone-100 pb-4 font-medium text-stone-500'>
                 <CalendarDays className='size-4' />
                 <span>{dayjs(item.event_date).format('DD/MM/YYYY')}</span>
               </div>
             )}
 
             {people.length > 0 && (
-              <div className='mb-6'>
+              <div className='mb-4'>
                 <h3 className='mb-2 text-sm font-medium text-stone-500'>
                   {t('galleryInPhoto')}
                 </h3>
@@ -150,7 +150,7 @@ export default function GalleryLightbox({
             )}
           </div>
 
-          <div className='flex items-center justify-between border-t border-stone-100 bg-stone-50 p-6 text-sm font-medium text-stone-500'>
+          <div className='flex items-center justify-between border-t border-stone-100 bg-stone-50 p-4 text-sm font-medium text-stone-500'>
             <span>
               {t('addedOn')} {dayjs(item.created_at).format('DD/MM/YYYY')}
             </span>

@@ -210,7 +210,7 @@ export default function GalleryGrid({
         </div>
       ) : (
         /* Timeline View */
-        <div className='relative space-y-10 pl-8 before:absolute before:top-3 before:bottom-3 before:left-[11px] before:w-0.5 before:bg-stone-200 sm:pl-12 sm:before:left-[19px]'>
+        <div className='relative space-y-6 pl-5 before:absolute before:top-3 before:bottom-3 before:left-[11px] before:w-0.5 before:bg-stone-200 sm:pl-8 sm:before:left-[19px]'>
           {timelineGroups.map((group) => (
             <div key={group.year} className='relative'>
               {/* Timeline Header Badge */}
@@ -227,7 +227,7 @@ export default function GalleryGrid({
               </div>
 
               {/* Items under this year */}
-              <div className='grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3'>
+              <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
                 {group.items.map((item) => (
                   <div
                     key={item.id}

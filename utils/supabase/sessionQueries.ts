@@ -1,6 +1,7 @@
 import type { PostgrestError, SupabaseClient } from '@supabase/supabase-js'
 
 import type { Person, Profile } from '@/types'
+import { timed } from '@/utils/timing'
 
 // Memoizes a function for the current request. In the app this is React's
 // `cache`, which keys the result by the call's arguments: every caller must
@@ -22,7 +23,7 @@ export function createSessionQueries(
     const supabase = await getSupabase()
     const {
       data: { user }
-    } = await supabase.auth.getUser()
+    } = await timed('layout getUser', () => supabase.auth.getUser())
 
     return user
   })
@@ -34,11 +35,9 @@ export function createSessionQueries(
     if (!user) return null
 
     const supabase = await getSupabase()
-    const { data: profile, error } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', user.id)
-      .single()
+    const { data: profile, error } = await timed('getProfile', async () =>
+      supabase.from('profiles').select('*').eq('id', user.id).single()
+    )
 
     if (error) {
       console.error(`Cannot load profile for user ${user.id}:`, error.message)

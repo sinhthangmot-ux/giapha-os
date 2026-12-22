@@ -17,6 +17,8 @@ interface BulkAddChildrenFormProps {
   processing: boolean
   onSave: () => void
   onCancel: () => void
+  /** Switch to picking someone already in the tree. */
+  onPickExisting?: () => void
 }
 
 export default function BulkAddChildrenForm({
@@ -27,7 +29,8 @@ export default function BulkAddChildrenForm({
   onSpouseChange,
   processing,
   onSave,
-  onCancel
+  onCancel,
+  onPickExisting
 }: BulkAddChildrenFormProps) {
   const { t } = useI18n()
 
@@ -58,6 +61,15 @@ export default function BulkAddChildrenForm({
       <h4 className='mb-3 text-base font-semibold text-sky-800'>
         {t('addBulkChildren')}
       </h4>
+
+      {onPickExisting && (
+        <button
+          type='button'
+          onClick={onPickExisting}
+          className='mb-3 text-sm font-medium text-leaf underline'>
+          {t('pickExistingPerson')}
+        </button>
+      )}
 
       <div className='space-y-4'>
         <div>

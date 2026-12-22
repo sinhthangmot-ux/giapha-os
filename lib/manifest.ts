@@ -8,8 +8,8 @@ export const MANIFEST_PATH = '/manifest.webmanifest'
 
 // Design tokens (DESIGN.md): primary deep stone for the browser chrome, neutral
 // limestone for the splash background.
-export const MANIFEST_THEME_COLOR = '#1c1917'
-export const MANIFEST_BACKGROUND_COLOR = '#fafaf9'
+export const MANIFEST_THEME_COLOR = '#9b2a1c'
+export const MANIFEST_BACKGROUND_COLOR = '#fbf6ea'
 export const APPLE_TOUCH_ICON = '/apple-touch-icon.png'
 
 export const MANIFEST_ICONS: MetadataRoute.Manifest['icons'] = [
@@ -24,19 +24,28 @@ export const MANIFEST_ICONS: MetadataRoute.Manifest['icons'] = [
     sizes: '512x512',
     type: 'image/png',
     purpose: 'any'
+  },
+  {
+    src: '/icon-maskable-512.png',
+    sizes: '512x512',
+    type: 'image/png',
+    purpose: 'maskable'
   }
 ]
 
 /**
  * Web app manifest: lets a phone install the app on its home screen with the
  * family's site name instead of a blank label. No service worker, so the app
- * still needs a connection.
+ * still needs a connection. Installed from the browser menu ("Add to Home Screen"), not an app store.
  */
-export function buildWebManifest(): MetadataRoute.Manifest {
+export function buildWebManifest(
+  siteName: string = config.siteName,
+  shortName: string = config.shortName
+): MetadataRoute.Manifest {
   return {
     id: '/',
-    name: config.siteName,
-    short_name: config.shortName,
+    name: siteName,
+    short_name: shortName,
     description: messages.vi.landingDescription,
     lang: 'vi',
     dir: 'ltr',
@@ -45,6 +54,11 @@ export function buildWebManifest(): MetadataRoute.Manifest {
     display: 'standalone',
     background_color: MANIFEST_BACKGROUND_COLOR,
     theme_color: MANIFEST_THEME_COLOR,
-    icons: MANIFEST_ICONS
+    icons: MANIFEST_ICONS,
+    shortcuts: [
+      { name: 'Cây gia phả', url: '/dashboard/members' },
+      { name: 'Sự kiện', url: '/dashboard/events' },
+      { name: 'Ảnh', url: '/dashboard/gallery' }
+    ]
   }
 }

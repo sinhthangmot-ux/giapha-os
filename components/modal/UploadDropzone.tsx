@@ -27,7 +27,7 @@ export default function UploadDropzone({
   const { t } = useI18n()
   return (
     <div
-      className={`relative rounded-2xl border-2 border-dashed p-8 text-center transition-colors ${preview ? 'border-stone-200 bg-stone-50' : 'border-stone-300 hover:border-pink-400 hover:bg-pink-50/50'}`}
+      className={`relative rounded-2xl border-2 border-dashed p-5 text-center transition-colors ${preview ? 'border-stone-200 bg-stone-50' : 'border-stone-300 hover:border-pink-400 hover:bg-pink-50/50'}`}
       onDragOver={onDragOver}
       onDrop={onDrop}>
       {!preview && (

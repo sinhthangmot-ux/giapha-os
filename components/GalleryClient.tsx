@@ -105,7 +105,7 @@ export default function GalleryClient({
   return (
     <GalleryImageErrorContext.Provider value={handleImageError}>
       <>
-        <div className='mb-8 flex flex-col items-stretch justify-between gap-4 sm:mb-12 sm:flex-row sm:items-center'>
+        <div className='mb-5 flex flex-col items-stretch justify-between gap-4 sm:mb-8 sm:flex-row sm:items-center'>
           <div className='flex items-center gap-3'>
             <div>
               <h1 className='title'>{t('galleryTitle')}</h1>
@@ -166,7 +166,7 @@ export default function GalleryClient({
         {pageCount > 1 && (
           <nav
             aria-label={t('galleryPagination')}
-            className='mt-10 flex items-center justify-center gap-3'>
+            className='mt-6 flex items-center justify-center gap-3'>
             {page > 1 ? (
               <Link
                 href={galleryHref({ page: page - 1, member: memberId })}

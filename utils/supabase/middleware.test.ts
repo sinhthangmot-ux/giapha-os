@@ -243,3 +243,22 @@ describe('updateSession', () => {
     expect(profileProbes).toBe(0)
   })
 })
+
+describe('schema probe cookie', () => {
+  test('a schema_ok cookie skips the probe', async () => {
+    user = { id: 'user-1' }
+    const before = profileProbes
+    const req = request('/dashboard/members')
+    req.cookies.set('schema_ok', '1')
+    await updateSession(req)
+    expect(profileProbes).toBe(before)
+  })
+
+  test('permission denied on profiles counts as an existing schema', async () => {
+    profileErrorCode = '42501'
+    const before = profileProbes
+    const res = await updateSession(request('/login'))
+    expect(res.cookies.get('schema_ok')?.value).toBe('1')
+    expect(profileProbes).toBe(before + 1)
+  })
+})

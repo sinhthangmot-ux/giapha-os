@@ -3,12 +3,12 @@
 import Image from 'next/image'
 import { memo } from 'react'
 
+import { DeceasedBand, GenerationSeal } from '@/components/CardMarks'
 import { useAvatarUrl } from '@/context/AvatarUrlContext'
 import { useMemberListView } from '@/context/useMemberListView'
+import { useI18n } from '@/lib/i18n/useI18n'
 import { Person } from '@/types'
-import { getAvatarBg } from '@/utils/styleHelpers'
-
-import DefaultAvatar from './DefaultAvatar'
+import { InLaw } from '@/utils/styleHelpers'
 
 interface FamilyNodeCardProps {
   person: Person
@@ -17,115 +17,127 @@ interface FamilyNodeCardProps {
   onClickCard?: () => void
   onClickName?: (e: React.MouseEvent) => void
   isRingVisible?: boolean
+  inLaw?: InLaw
   level: number
 }
 
-function PersonAvatar({ person }: { person: Person }) {
-  const avatarUrl = useAvatarUrl()
-  return (
-    <div className='relative z-10 mb-1.5 sm:mb-2'>
-      <div
-        className={`flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full text-sm text-white shadow-lg ring-2 ring-white transition-transform duration-300 group-hover:scale-105 sm:h-12 sm:w-12 sm:text-sm md:h-14 md:w-14 md:text-sm ${getAvatarBg(person.gender)} `}>
-        {avatarUrl(person.avatar_url) ? (
-          <Image
-            unoptimized
-            src={avatarUrl(person.avatar_url)!}
-            alt=''
-            className='h-full w-full object-cover'
-            width={64}
-            height={64}
-          />
-        ) : (
-          <DefaultAvatar gender={person.gender} size={64} />
-        )}
-      </div>
-    </div>
-  )
+// Pastel card: con dâu violet, con rể teal, otherwise by gender (men sky blue,
+// women pink). Soft fill with a slightly deeper border, dark text.
+const FILL = {
+  dau: ['#ddd6fe', '#a78bfa'],
+  re: ['#99f6e4', '#2dd4bf'],
+  male: ['#bfdbfe', '#60a5fa'],
+  female: ['#fbcfe8', '#f472b6']
+} as const
+
+function fillOf(person: Person, inLaw?: InLaw) {
+  const key =
+    inLaw === 'dau' || inLaw === 're'
+      ? inLaw
+      : person.gender === 'male' || person.gender === 'female'
+        ? person.gender
+        : null
+  if (!key) return undefined
+  const [fill, edge] = FILL[key]
+  return { background: fill, borderColor: edge }
 }
 
-function PersonName({
-  person,
-  showAvatar,
-  onClickName
-}: {
-  person: Person
-  showAvatar: boolean
-  onClickName?: (e: React.MouseEvent) => void
-}) {
-  const nameText = showAvatar
-    ? person.full_name
-    : person.full_name.split(' ').map((word, i) => (
-        <span key={`${word}-${i}`} className='block'>
-          {word}
-        </span>
-      ))
-
-  if (onClickName) {
-    return (
-      <button
-        type='button'
-        className='cursor-pointer text-center text-sm leading-tight font-medium text-stone-800 transition-colors group-hover:text-amber-700 hover:underline sm:text-sm md:text-sm'
-        title={person.full_name}
-        onClick={(e) => {
-          e.stopPropagation()
-          e.preventDefault()
-          onClickName(e)
-        }}>
-        {nameText}
-      </button>
-    )
-  }
-
+// Round photo; without one, the first letter of the given name on a light disc.
+function TreeAvatar({ person }: { person: Person }) {
+  const avatarUrl = useAvatarUrl()
+  const url = avatarUrl(person.avatar_url)
+  const initial = person.full_name.trim().split(/\s+/).pop()?.[0] ?? '?'
   return (
-    <div
-      className='cursor-pointer text-center text-sm leading-tight font-medium text-stone-800 transition-colors group-hover:text-amber-800 sm:text-sm md:text-sm'
-      title={person.full_name}>
-      {nameText}
+    <div className='relative z-10 flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/70 text-sm font-semibold text-stone-800 ring-2 ring-white'>
+      {url ? (
+        <Image
+          unoptimized
+          src={url}
+          alt=''
+          className='size-full object-cover'
+          width={36}
+          height={36}
+        />
+      ) : (
+        initial
+      )}
     </div>
   )
 }
 
 function CornerBadge({ symbol }: { symbol: string }) {
   return (
-    <div className='absolute top-[15%] -left-2.5 z-100 flex size-5 items-center justify-center rounded-full bg-white text-sm font-medium text-stone-500 shadow-sm sm:-left-3.5 sm:size-6 sm:text-sm'>
+    <div className='absolute top-1/2 -left-3 z-100 flex size-5 -translate-y-1/2 items-center justify-center rounded-full bg-white text-sm font-medium text-stone-500 shadow-sm'>
       <span className='leading-none'>{symbol}</span>
     </div>
   )
 }
 
+// Two lines per person: the name, then birth year (left) and birth order (right).
 function FamilyNodeCard({
   person,
   onClickCard,
   onClickName,
-  isRingVisible = false
+  isRingVisible = false,
+  inLaw
 }: FamilyNodeCardProps) {
   const { showAvatar, setMemberModalId } = useMemberListView()
+  const { t } = useI18n()
 
-  const isDeceased = person.is_deceased
+  const label =
+    inLaw === 'dau' ? t('inLawDau') : inLaw === 're' ? t('inLawRe') : undefined
 
   const content = (
     <div
-      className={`group relative flex h-full flex-col items-center justify-start rounded-3xl px-1 py-2 transition-[translate,box-shadow] duration-300 hover:-translate-y-1 ${isDeceased ? 'opacity-80 grayscale-[0.4]' : ''} ${showAvatar ? 'w-20 bg-surface hover:shadow-soft-hover sm:w-24 md:w-28' : 'px-3'} `}>
+      data-person-id={person.id}
+      title={label ? `${person.full_name} (${label})` : person.full_name}
+      className={`group relative m-0.5 flex ${showAvatar ? 'w-44 items-center gap-2' : 'w-32 flex-col'} rounded-xl border px-2 py-1 text-left transition-[translate,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-soft-hover ${fillOf(person, inLaw) ? 'text-stone-900' : 'border-stone-200 bg-surface text-stone-800'} ${person.is_deceased ? 'opacity-85' : ''}`}
+      style={fillOf(person, inLaw)}>
       {onClickCard && (
         <button
           type='button'
           aria-label={person.full_name}
-          className='absolute inset-0 z-20 rounded-3xl'
+          className='absolute inset-0 z-20 rounded-xl'
           onClick={onClickCard}
         />
       )}
       {isRingVisible && <CornerBadge symbol='💍' />}
-
-      {/* 1. Avatar */}
-      {showAvatar && <PersonAvatar person={person} />}
-
-      {/* 2. Gender Icon + Name */}
-      <div className='relative z-30 flex w-full flex-col items-center justify-center gap-1 px-0.5 sm:px-1'>
-        <PersonName
-          person={person}
-          showAvatar={showAvatar}
-          onClickName={onClickName}
+      {(person.generation != null || person.is_in_law) && (
+        <GenerationSeal
+          generation={person.generation}
+          deceased={person.is_deceased}
         />
+      )}
+      {person.is_deceased && person.generation == null && !person.is_in_law && (
+        <DeceasedBand />
+      )}
+
+      {showAvatar && <TreeAvatar person={person} />}
+      <div className='min-w-0 flex-1'>
+        {onClickName ? (
+          <button
+            type='button'
+            className='relative z-30 cursor-pointer truncate text-left text-sm leading-tight font-semibold hover:underline'
+            onClick={(e) => {
+              e.stopPropagation()
+              e.preventDefault()
+              onClickName(e)
+            }}>
+            {person.full_name}
+          </button>
+        ) : (
+          <div className='truncate text-sm leading-tight font-semibold'>
+            {person.full_name}
+          </div>
+        )}
+        <div className='flex justify-between gap-1 text-xs leading-tight opacity-90'>
+          <span>{person.birth_year ?? ''}</span>
+          <span>
+            {person.birth_order != null
+              ? t('nthChild', { count: person.birth_order })
+              : ''}
+          </span>
+        </div>
       </div>
     </div>
   )
@@ -138,7 +150,7 @@ function FamilyNodeCard({
     <button
       type='button'
       onClick={() => setMemberModalId(person.id)}
-      className='block w-fit rounded-3xl'>
+      className='block w-fit rounded-xl'>
       {content}
     </button>
   )

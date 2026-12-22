@@ -3,7 +3,9 @@ import { describe, expect, test } from 'bun:test'
 import { Person } from '@/types'
 
 import {
+  bloodlineFirst,
   groupIntoCoupleGroups,
+  sortGenerationKeys,
   sortPersonsByGeneration,
   sortPersonsFlat
 } from './memberSorting'
@@ -223,6 +225,26 @@ describe('sortPersonsByGeneration', () => {
     expect(ids(sorted)).toEqual(['dad', 'mom', 'aunt', 'grandpa', 'grandma'])
   })
 
+  test('people without a generation go last, in-laws among them at the very end', () => {
+    const fam = [
+      person('wife', 'female', { is_in_law: true }),
+      person('root', 'male', { generation: 1 }),
+      person('kid', 'male'),
+      person('son', 'male', { generation: 2 })
+    ]
+    const map = new Map(fam.map((p) => [p.id, p]))
+    for (const option of ['generation_asc', 'generation_desc']) {
+      const sorted = sortPersonsByGeneration(
+        fam,
+        option,
+        map,
+        new Map(),
+        new Map()
+      )
+      expect(ids(sorted).slice(-2)).toEqual(['kid', 'wife'])
+    }
+  })
+
   test('orders sibling branches by the blood parent, whatever the parent row order', () => {
     const fam = [
       person('a', 'male', { generation: 1, birth_order: 1 }),
@@ -328,5 +350,22 @@ describe('sortPersonsByGeneration', () => {
       new Map()
     )
     expect(ids(sorted).slice(2)).toEqual(['y', 'x'])
+  })
+})
+
+describe('sortGenerationKeys / bloodlineFirst', () => {
+  test('0 is always last', () => {
+    expect(sortGenerationKeys([0, 2, 1], false)).toEqual([1, 2, 0])
+    expect(sortGenerationKeys([0, 2, 1], true)).toEqual([2, 1, 0])
+  })
+  test('in-laws go right of bloodline', () => {
+    const g = [
+      { id: 'a', is_in_law: true },
+      { id: 'b', is_in_law: false }
+    ] as never[]
+    expect(bloodlineFirst(g).map((p: { id: string }) => p.id)).toEqual([
+      'b',
+      'a'
+    ])
   })
 })

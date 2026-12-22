@@ -25,7 +25,7 @@ export default function EventModalFooter({
       initial='hidden'
       animate='show'
       transition={{ delay: 0.1 }}
-      className='flex flex-col-reverse items-stretch justify-between gap-4 pt-4 sm:flex-row sm:items-center sm:pt-6'>
+      className='flex flex-col-reverse items-stretch justify-between gap-4 pt-4 sm:flex-row sm:items-center sm:pt-4'>
       {isEdit ? (
         <button
           type='button'

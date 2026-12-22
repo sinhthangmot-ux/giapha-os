@@ -80,6 +80,18 @@ export default function RelationshipManager({
   const [isAdding, setIsAdding] = useState(false)
   const [isAddingBulk, setIsAddingBulk] = useState(false)
   const [isAddingSpouse, setIsAddingSpouse] = useState(false)
+  // Direction the pick-existing form opens on (it is remounted per direction)
+  const [addDirection, setAddDirection] = useState<
+    'parent' | 'child' | 'spouse'
+  >('parent')
+  // Bumped on every opening: the form starts clean (no earlier selection or
+  // direction), so after saving a parent the next opening can add a child.
+  const [addRound, setAddRound] = useState(0)
+  const openPicker = (direction: 'parent' | 'child' | 'spouse') => {
+    setAddDirection(direction)
+    setAddRound((n) => n + 1)
+    setIsAdding(true)
+  }
   const [deleteError, setDeleteError] = useState<string | null>(null)
 
   // Only the latest fetch may update the list: when the person changes, a
@@ -182,7 +194,7 @@ export default function RelationshipManager({
   )
 
   return (
-    <div className='space-y-6'>
+    <div className='space-y-4'>
       {inAvatarProvider ? (
         relationshipList
       ) : (
@@ -194,7 +206,7 @@ export default function RelationshipManager({
       {/* Add Buttons (Admin) */}
       {canEdit && !isAdding && !isAddingBulk && !isAddingSpouse && (
         <RelationshipAddButtons
-          onAddRelation={() => setIsAdding(true)}
+          onAddRelation={() => openPicker('parent')}
           onAddBulk={() => setIsAddingBulk(true)}
           onAddSpouse={() => setIsAddingSpouse(true)}
         />
@@ -226,6 +238,8 @@ export default function RelationshipManager({
       {/* Add Form (Admin) */}
       {canEdit && (
         <AddRelationshipSection
+          key={`${addDirection}-${addRound}`}
+          initialDirection={addDirection}
           person={person}
           open={isAdding}
           onClose={() => setIsAdding(false)}
@@ -240,6 +254,10 @@ export default function RelationshipManager({
           spouseOptions={relationships.filter((r) => r.direction === 'spouse')}
           open={isAddingBulk}
           onClose={() => setIsAddingBulk(false)}
+          onPickExisting={() => {
+            setIsAddingBulk(false)
+            openPicker('child')
+          }}
           onSaved={handleSaved}
         />
       )}
@@ -250,6 +268,10 @@ export default function RelationshipManager({
           person={person}
           open={isAddingSpouse}
           onClose={() => setIsAddingSpouse(false)}
+          onPickExisting={() => {
+            setIsAddingSpouse(false)
+            openPicker('spouse')
+          }}
           onSaved={handleSaved}
         />
       )}

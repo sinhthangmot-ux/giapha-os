@@ -39,7 +39,7 @@ export function AuthField({
       </label>
       <div className='group relative flex items-center'>
         {icon && (
-          <span className='absolute left-3.5 size-5 text-stone-400 transition-colors group-focus-within:text-amber-500'>
+          <span className='group-focus-within:text-white0 absolute left-3.5 size-5 text-stone-400 transition-colors'>
             {icon}
           </span>
         )}
@@ -139,7 +139,7 @@ export function AuthSubmitButton({
     <button
       type='submit'
       disabled={loading}
-      className='group relative flex w-full items-center justify-center gap-2 rounded-xl border border-stone-800 bg-stone-900 px-4 py-4 text-sm font-medium text-white transition duration-300 hover:-translate-y-0.5 hover:bg-stone-800 focus:ring-2 focus:ring-stone-900 focus:ring-offset-2 focus:outline-none disabled:cursor-wait disabled:opacity-70'>
+      className='group relative flex w-full items-center justify-center gap-2 rounded-xl bg-lacquer px-4 py-4 text-sm font-medium text-white transition duration-300 hover:-translate-y-0.5 hover:bg-amber-700 focus:ring-2 focus:ring-amber-700 focus:ring-offset-2 focus:outline-none disabled:cursor-wait disabled:opacity-70'>
       {loading ? (
         <span className='flex items-center gap-2.5'>
           <svg

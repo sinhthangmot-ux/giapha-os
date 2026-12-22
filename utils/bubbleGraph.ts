@@ -16,10 +16,37 @@ export interface GraphLink extends SimulationLinkDatum<GraphNode> {
   type: string
 }
 
+/** A parent added above a node the user clicked (the father if there is one). */
+export interface ExtraParent {
+  parentId: string
+  childId: string
+}
+
+export function parentOf(
+  childId: string,
+  personsMap: Map<string, Person>,
+  relationships: Relationship[]
+): string | null {
+  const parents = relationships
+    .filter(
+      (r) =>
+        (r.type === 'biological_child' || r.type === 'adopted_child') &&
+        r.person_b === childId &&
+        personsMap.has(r.person_a)
+    )
+    .map((r) => r.person_a)
+  return (
+    parents.find((id) => personsMap.get(id)?.gender === 'male') ??
+    parents[0] ??
+    null
+  )
+}
+
 export function buildBubbleGraph(
   personsMap: Map<string, Person>,
   relationships: Relationship[],
-  roots: Person[]
+  roots: Person[],
+  extraParents: ExtraParent[] = []
 ): { nodes: GraphNode[]; links: GraphLink[] } {
   const adj = buildAdjacencyLists(relationships, personsMap)
   const nodeMap = new Map<string, GraphNode>()
@@ -80,6 +107,18 @@ export function buildBubbleGraph(
   }
 
   roots.forEach((root) => walk(root.id, new Set()))
+
+  // Clicking a node shows one more generation above it: just that parent (with
+  // their spouses), not the parent's other branches.
+  for (const { parentId, childId } of extraParents) {
+    const parent = personsMap.get(parentId)
+    if (!parent || nodeMap.has(parentId) || !nodeMap.has(childId)) continue
+    const spouses = (adj.spousesByPersonId.get(parentId) ?? []).map(
+      (s) => s.person
+    )
+    addFamilyUnit(parent, spouses, false)
+    linkArray.push({ source: parentId, target: childId, type: 'child' })
+  }
 
   return { nodes: Array.from(nodeMap.values()), links: linkArray }
 }

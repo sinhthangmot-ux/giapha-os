@@ -21,7 +21,7 @@ export default function DashboardError({
 
   return (
     <main className='flex flex-1 flex-col items-center justify-center p-4'>
-      <div className='w-full max-w-md rounded-3xl border border-stone-200 bg-white p-8 text-center'>
+      <div className='w-full max-w-md rounded-3xl border border-stone-200 bg-white p-5 text-center'>
         <div className='mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-red-50 text-red-500'>
           <AlertCircle className='size-7' />
         </div>
@@ -29,7 +29,7 @@ export default function DashboardError({
           {t('pageErrorTitle')}
         </h2>
         <p className='text-sm text-stone-500'>{t('pageErrorDescription')}</p>
-        <div className='mt-6 flex flex-wrap justify-center gap-3'>
+        <div className='mt-4 flex flex-wrap justify-center gap-3'>
           <button type='button' onClick={reset} className='btn-primary'>
             <RotateCcw className='size-4' />
             {t('tryAgain')}

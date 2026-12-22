@@ -163,9 +163,16 @@ export function sortPersonsByGeneration(
 
   // 6. Ensure generation is the primary sort key; the UI groups by generation
   // and preserves array order inside each generation bucket.
+  // Nobody without a generation goes first, even when descending; of those,
+  // in-laws (dâu/rể) come last.
   finalSorted.sort((a, b) => {
-    const genA = a.generation || 999
-    const genB = b.generation || 999
+    const genA = a.generation || 0
+    const genB = b.generation || 0
+    if (!genA && !genB) {
+      return a.is_in_law === b.is_in_law ? 0 : a.is_in_law ? 1 : -1
+    }
+    if (!genA) return 1
+    if (!genB) return -1
     if (genA !== genB) {
       return sortOption === 'generation_desc' ? genB - genA : genA - genB
     }
@@ -256,4 +263,19 @@ export function groupIntoCoupleGroups(
   }
 
   return coupleGroups
+}
+
+// Generation buckets in display order; 0 (no generation) is always last.
+export function sortGenerationKeys(keys: number[], desc: boolean): number[] {
+  return [...keys].sort((a, b) => {
+    if (!a || !b) return !a ? (!b ? 0 : 1) : -1
+    return desc ? b - a : a - b
+  })
+}
+
+// Couple display order: bloodline first, in-laws to its right.
+export function bloodlineFirst<T extends Person>(group: T[]): T[] {
+  return [...group].sort(
+    (a, b) => Number(!!a.is_in_law) - Number(!!b.is_in_law)
+  )
 }

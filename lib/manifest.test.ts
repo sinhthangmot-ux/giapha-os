@@ -59,3 +59,20 @@ describe('root metadata', () => {
     expect(metadata.description).toBe('Gia phả')
   })
 })
+
+describe('saved site name', () => {
+  test('the manifest and the root metadata use it', () => {
+    const manifest = buildWebManifest('Họ Nguyễn Làng A', 'Họ Nguyễn')
+    expect(manifest.name).toBe('Họ Nguyễn Làng A')
+    expect(manifest.short_name).toBe('Họ Nguyễn')
+
+    const metadata = rootMetadata({
+      description: 'Gia phả',
+      locale: 'vi',
+      siteName: 'Họ Nguyễn Làng A',
+      shortName: 'Họ Nguyễn'
+    })
+    expect(metadata.applicationName).toBe('Họ Nguyễn Làng A')
+    expect(metadata.openGraph?.siteName).toBe('Họ Nguyễn Làng A')
+  })
+})

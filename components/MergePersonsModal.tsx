@@ -155,7 +155,7 @@ export default function MergePersonsModal({
           initial={{ opacity: 0, scale: 0.95, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 10 }}
-          className='relative z-10 max-h-[90vh] w-full max-w-2xl overflow-auto rounded-2xl border border-stone-200/60 bg-white p-6'>
+          className='relative z-10 max-h-[90vh] w-full max-w-2xl overflow-auto rounded-2xl border border-stone-200/60 bg-white p-4'>
           <h2 id={titleId} className='text-lg font-semibold text-stone-900'>
             {t('mergeTitle')}
           </h2>

@@ -187,7 +187,7 @@ export default function KinshipPersonSelector({
               aria-live='polite'
               className={
                 filtered.length === 0
-                  ? 'py-6 text-center text-sm text-stone-500'
+                  ? 'py-4 text-center text-sm text-stone-500'
                   : 'sr-only'
               }>
               {filtered.length === 0

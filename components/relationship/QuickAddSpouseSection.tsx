@@ -20,13 +20,15 @@ interface QuickAddSpouseSectionProps {
   open: boolean
   onClose: () => void
   onSaved: () => void
+  onPickExisting?: () => void
 }
 
 export default function QuickAddSpouseSection({
   person,
   open,
   onClose,
-  onSaved
+  onSaved,
+  onPickExisting
 }: QuickAddSpouseSectionProps) {
   const { t } = useI18n()
   const supabase = createClient()
@@ -104,6 +106,7 @@ export default function QuickAddSpouseSection({
         />
       )}
       <QuickAddSpouseForm
+        onPickExisting={onPickExisting}
         personGender={person.gender}
         newSpouseName={newSpouseName}
         onNameChange={setNewSpouseName}

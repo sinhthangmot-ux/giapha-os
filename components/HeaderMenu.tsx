@@ -10,6 +10,8 @@ import {
   GitMerge,
   Info,
   Network,
+  ScrollText,
+  Settings,
   UserCircle,
   Users
 } from 'lucide-react'
@@ -22,9 +24,10 @@ import LogoutButton from './LogoutButton'
 import { useUser } from './UserProvider'
 
 export default function HeaderMenu() {
-  const { user, isAdmin } = useUser()
+  const { user, profile, isAdmin } = useUser()
   const { t } = useI18n()
   const userEmail = user?.email
+  const accountName = profile?.display_name || userEmail
   const {
     isOpen,
     close,
@@ -36,6 +39,12 @@ export default function HeaderMenu() {
   } = usePopupMenu()
 
   const links = [
+    {
+      href: '/dashboard/profile',
+      icon: UserCircle,
+      label: t('myProfile'),
+      hover: 'hover:bg-amber-50 hover:text-amber-700'
+    },
     {
       href: '/dashboard',
       icon: Network,
@@ -61,6 +70,12 @@ export default function HeaderMenu() {
       hover: 'hover:bg-indigo-50 hover:text-indigo-700'
     },
     {
+      href: '/dashboard/clan',
+      icon: ScrollText,
+      label: t('clanPageTitle'),
+      hover: 'hover:bg-amber-50 hover:text-amber-700'
+    },
+    {
       href: '/dashboard/stats',
       icon: BarChart2,
       label: t('statistics'),
@@ -74,6 +89,12 @@ export default function HeaderMenu() {
       icon: Users,
       label: t('manageUsers'),
       hover: 'hover:bg-rose-50 hover:text-rose-700'
+    },
+    {
+      href: '/dashboard/settings',
+      icon: Settings,
+      label: t('siteSettings'),
+      hover: 'hover:bg-amber-50 hover:text-amber-700'
     },
     {
       href: '/dashboard/lineage',
@@ -105,8 +126,8 @@ export default function HeaderMenu() {
         onClick={toggle}
         className='flex items-center gap-2 rounded-full border border-transparent py-1.5 pr-4 pl-2 transition-colors duration-200 hover:border-stone-200 hover:bg-stone-100'>
         <div className='flex size-8 items-center justify-center rounded-full bg-linear-to-br from-amber-200 to-amber-100 font-medium text-amber-800 shadow-sm ring-1 ring-amber-300/50'>
-          {userEmail ? (
-            userEmail.charAt(0).toUpperCase()
+          {accountName ? (
+            accountName.charAt(0).toUpperCase()
           ) : (
             <UserCircle className='size-5' />
           )}
@@ -130,7 +151,7 @@ export default function HeaderMenu() {
                 {t('account')}
               </p>
               <p className='truncate text-sm font-medium text-stone-900'>
-                {userEmail}
+                {accountName}
               </p>
             </div>
             <div className='py-1'>

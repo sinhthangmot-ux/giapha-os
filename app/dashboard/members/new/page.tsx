@@ -38,12 +38,12 @@ export default async function NewMemberPage() {
   }
 
   return (
-    <div className='relative flex w-full flex-1 flex-col pb-8'>
+    <div className='relative flex w-full flex-1 flex-col pb-5'>
       {/* Decorative background blurs */}
       {/* <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-amber-100/40 rounded-full blur-[100px] pointer-events-none" /> */}
       {/* <div className="absolute bottom-1/4 left-1/4 w-96 h-96 bg-stone-200/40 rounded-full blur-[100px] pointer-events-none" /> */}
 
-      <div className='relative z-20 mx-auto flex w-full max-w-3xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8'>
+      <div className='relative z-20 mx-auto flex w-full max-w-3xl items-center justify-between px-4 py-4 sm:px-4 lg:px-5'>
         <div className='flex items-center gap-3'>
           <Link
             href='/dashboard/members'
@@ -60,7 +60,7 @@ export default async function NewMemberPage() {
         </Link>
       </div>
 
-      <main className='relative z-10 mx-auto w-full max-w-3xl flex-1 px-4 py-4 sm:px-6 sm:py-6 lg:px-8'>
+      <main className='relative z-10 mx-auto w-full max-w-3xl flex-1 px-4 py-4 sm:px-4 sm:py-4 lg:px-5'>
         <MemberForm isAdmin={isAdmin} />
       </main>
     </div>

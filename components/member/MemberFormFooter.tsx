@@ -98,7 +98,7 @@ export default function MemberFormFooter({
         initial='hidden'
         animate='show'
         transition={{ delay: 0.2 }}
-        className='flex justify-end gap-3 pt-6 sm:gap-4'>
+        className='flex justify-end gap-3 pt-4 sm:gap-4'>
         <button type='button' onClick={onCancel} className='btn'>
           {t('cancel')}
         </button>

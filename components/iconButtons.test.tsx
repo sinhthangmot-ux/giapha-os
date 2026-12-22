@@ -202,6 +202,10 @@ describe('admin user row', () => {
             onRoleChange={noop}
             onStatusChange={noop}
             onDelete={noop}
+            linkedPersonId={null}
+            takenPersonIds={[]}
+            people={[]}
+            onLink={noop}
           />
         </tbody>
       </table>

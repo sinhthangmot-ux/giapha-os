@@ -196,7 +196,7 @@ export function createBubbleTreeRenderer({
     .data(links)
     .join('line')
     .attr('class', 'bubble-link')
-    .attr('stroke', '#d6d3d1')
+    .attr('stroke', 'var(--color-stone-300)')
     .attr('stroke-width', 2)
 
   // Click, Enter and Space all select the node and centre it.
@@ -278,12 +278,51 @@ export function createBubbleTreeRenderer({
     .attr('ry', (d) => d.radius)
     .attr('width', (d) => d.width)
     .attr('height', (d) => d.radius * 2)
-    .attr('fill', 'white')
+    .attr('fill', 'var(--color-surface)')
     .attr('stroke', (d) =>
-      d.people[0].gender === 'male' ? '#3b82f6' : '#ec4899'
+      d.people[0].gender === 'male' ? '#4f46e5' : '#f472b6'
     )
     .attr('stroke-width', (d) => (d.isRoot ? 4 : 2))
     .attr('class', 'cursor-pointer')
+
+  // Status overlay: one slice of the pill per person, green when alive and
+  // grey when deceased. Hidden (opacity 0) until the colour cycle shows it, so
+  // a couple whose members differ changes colour on half of the circle only.
+  nodeSelection.each(function (d) {
+    const unit = select(this)
+    const count = d.people.length
+    const sliceW = d.width / count
+    d.people.forEach((person, i) => {
+      const clipId = `bubble-slice-${d.id}-${i}`
+      const pad = 6
+      const x0 = -d.width / 2 + i * sliceW - (i === 0 ? pad : 0)
+      const w = sliceW + (i === 0 ? pad : 0) + (i === count - 1 ? pad : 0)
+      defs
+        .append('clipPath')
+        .attr('id', clipId)
+        .append('rect')
+        .attr('x', x0)
+        .attr('y', -d.radius - pad)
+        .attr('width', w)
+        .attr('height', d.radius * 2 + pad * 2)
+      unit
+        .append('rect')
+        .attr('class', 'bubble-status')
+        .attr('x', -d.width / 2)
+        .attr('y', -d.radius)
+        .attr('rx', d.radius)
+        .attr('ry', d.radius)
+        .attr('width', d.width)
+        .attr('height', d.radius * 2)
+        .attr('fill', person.is_deceased ? '#e7e5e4' : '#bbf7d0')
+        .attr('stroke', person.is_deceased ? '#78716c' : '#16a34a')
+        .attr('stroke-width', d.isRoot ? 4 : 2)
+        .attr('fill-opacity', 0)
+        .attr('stroke-opacity', 0)
+        .attr('clip-path', `url(#${clipId})`)
+        .style('pointer-events', 'none')
+    })
+  })
 
   // Avatars for everyone in the Family Unit
   if (showAvatar) {
@@ -326,7 +365,7 @@ export function createBubbleTreeRenderer({
     .append('text')
     .attr('dy', (d) => d.radius + 18)
     .attr('text-anchor', 'middle')
-    .attr('fill', '#44403c')
+    .attr('fill', 'var(--color-stone-700)')
     .attr('font-size', '14px')
     .attr('font-weight', (d) => (d.isRoot ? 600 : 400))
     .style('pointer-events', 'none')

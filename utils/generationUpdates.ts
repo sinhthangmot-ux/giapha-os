@@ -28,6 +28,14 @@ export function collectDescendants(
   relationships: { person_a: string; person_b: string }[],
   rootId: string
 ): string[] {
+  return [...collectDescendantDepths(relationships, rootId).keys()]
+}
+
+/** Like `collectDescendants`, with each descendant's depth (child = 1). */
+export function collectDescendantDepths(
+  relationships: { person_a: string; person_b: string }[],
+  rootId: string
+): Map<string, number> {
   const childrenMap = new Map<string, string[]>()
   for (const r of relationships) {
     const children = childrenMap.get(r.person_a)
@@ -35,33 +43,45 @@ export function collectDescendants(
     else childrenMap.set(r.person_a, [r.person_b])
   }
 
-  const visited = new Set<string>([rootId])
+  const depths = new Map<string, number>()
+  const seen = new Set<string>([rootId])
   const order = [rootId]
+  const depthOf = [0]
   for (let i = 0; i < order.length; i++) {
     for (const child of childrenMap.get(order[i]) ?? []) {
-      if (!visited.has(child)) {
-        visited.add(child)
+      if (!seen.has(child)) {
+        seen.add(child)
         order.push(child)
+        depthOf.push(depthOf[i] + 1)
+        depths.set(child, depthOf[i] + 1)
       }
     }
   }
-  return order.slice(1)
+  return depths
 }
 
 /**
  * Shifts the generation of each descendant by `delta` (never below 1).
- * Members without a generation are left out.
+ * Members without a generation get `rootGeneration + depth` instead.
  */
 export function buildDescendantGenerationUpdates(
   persons: { id: string; generation: number | null }[],
-  delta: number
+  delta: number,
+  rootGeneration?: number | null,
+  depths?: Map<string, number>
 ): GenerationUpdate[] {
-  return persons
-    .filter((p) => p.generation !== null && p.generation !== undefined)
-    .map((p) => ({
-      id: p.id,
-      generation: Math.max(1, (p.generation as number) + delta)
-    }))
+  const updates: GenerationUpdate[] = []
+  for (const p of persons) {
+    if (p.generation !== null && p.generation !== undefined) {
+      updates.push({ id: p.id, generation: Math.max(1, p.generation + delta) })
+    } else if (rootGeneration != null && depths?.has(p.id)) {
+      updates.push({
+        id: p.id,
+        generation: Math.max(1, rootGeneration + (depths.get(p.id) as number))
+      })
+    }
+  }
+  return updates
 }
 
 /** The changed rows of the lineage tool's preview. */

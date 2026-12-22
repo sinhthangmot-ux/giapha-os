@@ -30,7 +30,7 @@ export default function DiscardChangesDialog({
         className='absolute inset-0 cursor-pointer bg-stone-900/40 backdrop-blur-sm'
         onClick={onKeepEditing}
       />
-      <div className='relative z-10 w-full max-w-md rounded-2xl border border-stone-200/60 bg-white p-6'>
+      <div className='relative z-10 w-full max-w-md rounded-2xl border border-stone-200/60 bg-white p-4'>
         <div className='flex items-start gap-4'>
           <div className='mt-1 shrink-0 rounded-full bg-amber-100/60 p-3 text-amber-600'>
             <AlertTriangle className='size-6' aria-hidden='true' />
@@ -44,7 +44,7 @@ export default function DiscardChangesDialog({
             </p>
           </div>
         </div>
-        <div className='mt-6 flex justify-end gap-3'>
+        <div className='mt-4 flex justify-end gap-3'>
           <button type='button' onClick={onDiscard} className='btn'>
             {t('discardChanges')}
           </button>

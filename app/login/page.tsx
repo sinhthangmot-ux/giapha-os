@@ -75,7 +75,10 @@ export default function LoginPage() {
         setSsoError(true)
         setError(
           t('oauthNotConfigured', {
-            provider: provider === 'google' ? 'Google' : 'Facebook'
+            provider: {
+              google: 'Google',
+              facebook: 'Facebook'
+            }[provider]
           })
         )
       }
@@ -179,10 +182,10 @@ export default function LoginPage() {
   }
 
   return (
-    <div className='relative flex min-h-screen flex-col overflow-hidden bg-[#fafaf9] select-none selection:bg-amber-200 selection:text-amber-900'>
+    <div className='relative flex min-h-screen flex-col overflow-hidden bg-neutral select-none selection:bg-amber-200 selection:text-amber-900'>
       <AuthBackgroundDecor />
 
-      <header className='relative z-20 flex w-full items-center justify-between gap-3 px-4 pt-6 sm:px-6'>
+      <header className='relative z-20 flex w-full flex-wrap items-center justify-between gap-2 px-4 pt-4 sm:px-4'>
         <Link
           href='/'
           className='group flex shrink-0 items-center gap-2 rounded-full border border-stone-200 bg-white/60 px-4 py-2.5 text-sm font-medium text-stone-500 transition-colors duration-300 hover:border-stone-300 hover:text-stone-900 sm:px-5'>
@@ -201,15 +204,15 @@ export default function LoginPage() {
         </div>
       </header>
 
-      <div className='relative z-10 flex w-full flex-1 items-center justify-center px-4 py-12'>
+      <div className='relative z-10 flex w-full flex-1 items-center justify-center px-4 py-8'>
         <m.div
-          className='relative w-full max-w-md overflow-hidden rounded-3xl border border-white/80 bg-white/70 p-8 backdrop-blur-xl sm:p-10'
+          className='relative w-full max-w-md overflow-hidden rounded-3xl border border-white/80 bg-white/70 p-5 backdrop-blur-xl sm:p-6'
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}>
           <div className='pointer-events-none absolute top-0 right-0 h-32 w-32 rounded-bl-[100px] bg-linear-to-br from-amber-100/50 to-transparent'></div>
 
-          <div className='relative z-10 mb-8 text-center'>
+          <div className='relative z-10 mb-5 text-center'>
             <Link
               href='/'
               className='mb-5 inline-flex items-center justify-center rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-stone-100 transition duration-300 hover:scale-105 hover:shadow-md'>

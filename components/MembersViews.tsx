@@ -1,20 +1,15 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { useSearchParams } from 'next/navigation'
-import { useEffect, useMemo } from 'react'
+import { useMemo } from 'react'
 
 import MemberList from '@/components/MemberList'
 import RootSelector from '@/components/RootSelector'
 import { useMemberListView } from '@/context/useMemberListView'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { Person, Relationship } from '@/types'
-import {
-  pickDefaultRootId,
-  resolveRootId,
-  ROOT_STORAGE_KEY,
-  savedRootAction
-} from '@/utils/treeRoot'
+import { subtreePersonIds } from '@/utils/branchExport'
+import { pickDefaultRootId, resolveRootId } from '@/utils/treeRoot'
 
 const FamilyTree = dynamic(() => import('@/components/FamilyTree'))
 const MindmapTree = dynamic(() => import('@/components/MindmapTree'))
@@ -41,15 +36,20 @@ interface MembersViewsProps {
   persons: Person[]
   relationships: Relationship[]
   canEdit?: boolean
+  /** Root the server picked for this viewer (one generation above them). */
+  defaultRootId?: string | null
+  /** Member linked to the viewer's account. */
+  viewerPersonId?: string | null
 }
 
 export default function MembersViews({
   persons,
   relationships,
-  canEdit = false
+  canEdit = false,
+  defaultRootId: serverRootId,
+  viewerPersonId
 }: MembersViewsProps) {
-  const { view: currentView, rootId, setRootId } = useMemberListView()
-  const searchParams = useSearchParams()
+  const { view: currentView, rootId } = useMemberListView()
 
   // Prepare map and roots for tree views
   const { personsMap, roots, defaultRootId } = useMemo(() => {
@@ -60,7 +60,10 @@ export default function MembersViews({
 
     // If no rootId is provided, open on the earliest ancestor
     if (!finalRootId || !pMap.has(finalRootId)) {
-      finalRootId = pickDefaultRootId(persons, relationships) ?? null
+      finalRootId =
+        (serverRootId && pMap.has(serverRootId) ? serverRootId : null) ??
+        pickDefaultRootId(persons, relationships) ??
+        null
     }
 
     let calculatedRoots: Person[] = []
@@ -73,32 +76,22 @@ export default function MembersViews({
       roots: calculatedRoots,
       defaultRootId: finalRootId
     }
-  }, [persons, relationships, rootId])
+  }, [persons, relationships, rootId, serverRootId])
 
   const activeRootId = resolveRootId(rootId, personsMap, defaultRootId)
 
-  // Restore the root picked earlier whenever the URL names none: on the first
-  // render and after a client navigation from a `?rootId=` link.
-  useEffect(() => {
-    try {
-      const action = savedRootAction(
-        searchParams.get('rootId'),
-        rootId,
-        localStorage.getItem(ROOT_STORAGE_KEY),
-        (id) => personsMap.has(id)
-      )
-      if (action && 'restore' in action) setRootId(action.restore)
-      else if (action) localStorage.removeItem(ROOT_STORAGE_KEY)
-    } catch (e) {
-      console.warn('Failed to read from localStorage:', e)
-    }
-  }, [rootId, personsMap, searchParams, setRootId])
+  // The list shows only the branch of the active root, like the tree views.
+  const listPersons = useMemo(() => {
+    if (!activeRootId) return persons
+    const ids = subtreePersonIds(relationships, activeRootId)
+    return persons.filter((p) => ids.has(p.id))
+  }, [persons, relationships, activeRootId])
 
   return (
     <>
       <main className='flex flex-1 flex-col overflow-auto bg-stone-50/50'>
-        {currentView !== 'list' && persons.length > 0 && activeRootId && (
-          <div className='relative z-20 mx-auto flex w-full max-w-7xl flex-col flex-wrap items-center gap-4 px-4 pt-6 pb-2 sm:flex-row sm:justify-between sm:px-6 lg:px-8'>
+        {persons.length > 0 && activeRootId && (
+          <div className='relative z-20 mx-auto flex w-full max-w-7xl flex-col flex-wrap items-center gap-4 px-4 pt-4 pb-2 sm:flex-row sm:justify-between sm:px-4 lg:px-5'>
             <RootSelector persons={persons} currentRootId={activeRootId} />
             <div
               id='tree-toolbar-portal'
@@ -108,9 +101,9 @@ export default function MembersViews({
         )}
 
         {currentView === 'list' && (
-          <div className='relative z-10 mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8'>
+          <div className='relative z-10 mx-auto w-full max-w-7xl px-4 py-5 sm:px-4 lg:px-5'>
             <MemberList
-              initialPersons={persons}
+              initialPersons={listPersons}
               relationships={relationships}
               canEdit={canEdit}
             />
@@ -132,6 +125,7 @@ export default function MembersViews({
               relationships={relationships}
               roots={roots}
               canEdit={canEdit}
+              viewerPersonId={viewerPersonId}
             />
           )}
           {currentView === 'bubble' && (

@@ -12,7 +12,7 @@ export default function MissingDBConfigPage() {
   const { t } = useI18n()
 
   return (
-    <div className='relative flex min-h-screen flex-col overflow-hidden bg-[#fafaf9] select-none selection:bg-amber-200 selection:text-amber-900'>
+    <div className='relative flex min-h-screen flex-col overflow-hidden bg-neutral select-none selection:bg-amber-200 selection:text-amber-900'>
       {/* Decorative background grid and blurs */}
       <div className='pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#80808008_1px,transparent_1px),linear-gradient(to_bottom,#80808008_1px,transparent_1px)] bg-size-[24px_24px]'></div>
       <div className='pointer-events-none absolute inset-x-0 top-0 flex h-screen justify-center overflow-hidden'>
@@ -24,13 +24,13 @@ export default function MissingDBConfigPage() {
         <LanguageSwitcher />
       </div>
 
-      <div className='relative z-10 flex w-full flex-1 items-center justify-center px-4 py-12'>
+      <div className='relative z-10 flex w-full flex-1 items-center justify-center px-4 py-8'>
         <m.div
-          className='relative w-full max-w-2xl overflow-hidden rounded-3xl border border-red-100 bg-white p-8 sm:p-10'
+          className='relative w-full max-w-2xl overflow-hidden rounded-3xl border border-red-100 bg-white p-5 sm:p-6'
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 0.5 }}>
-          <div className='mb-6 flex items-center gap-4'>
+          <div className='mb-4 flex items-center gap-4'>
             <div className='rounded-2xl bg-red-50 p-4 text-red-600'>
               <Database className='size-8' />
             </div>
@@ -44,8 +44,8 @@ export default function MissingDBConfigPage() {
             </div>
           </div>
 
-          <div className='space-y-6'>
-            <div className='rounded-2xl border border-stone-200 bg-stone-50 p-6'>
+          <div className='space-y-4'>
+            <div className='rounded-2xl border border-stone-200 bg-stone-50 p-4'>
               <h3 className='mb-4 flex items-center gap-2 font-semibold text-stone-900'>
                 <Settings className='size-5 text-stone-500' />
                 {t('troubleshooting')}
@@ -87,7 +87,7 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY=your_supabase_anon_key`}
             <div className='flex justify-center pt-2'>
               <Link
                 href='/'
-                className='rounded-xl bg-amber-500 px-6 py-3 font-medium text-white shadow-sm transition-colors hover:bg-amber-600'>
+                className='rounded-xl bg-amber-500 px-4 py-3 font-medium text-white shadow-sm transition-colors hover:bg-amber-600'>
                 {t('reloadAfterConfig')}
               </Link>
             </div>

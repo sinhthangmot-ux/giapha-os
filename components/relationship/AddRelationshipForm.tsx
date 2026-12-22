@@ -15,12 +15,17 @@ interface AddRelationshipFormProps {
   onDirectionChange: (value: 'parent' | 'child' | 'spouse') => void
   newRelType: RelationshipType
   onTypeChange: (value: RelationshipType) => void
+  /** Shown under the search box, e.g. that a spouse is suggested by gender. */
+  spouseHint?: string
   searchTerm: string
   onSearchTermChange: (value: string) => void
   searchResults: PickerPerson[]
   recentMembers: PickerPerson[]
-  selectedTargetId: string | null
+  selected: PickerPerson[]
+  /** How many people the chosen direction takes at once (parent 2, spouse 1). */
+  maxSelected: number
   onTargetSelect: (person: PickerPerson) => void
+  onTargetRemove: (id: string) => void
   processing: boolean
   onSave: () => void
   onCancel: () => void
@@ -45,12 +50,15 @@ export default function AddRelationshipForm({
   onDirectionChange,
   newRelType,
   onTypeChange,
+  spouseHint,
   searchTerm,
   onSearchTermChange,
   searchResults,
   recentMembers,
-  selectedTargetId,
+  selected,
+  maxSelected,
   onTargetSelect,
+  onTargetRemove,
   processing,
   onSave,
   onCancel
@@ -64,7 +72,6 @@ export default function AddRelationshipForm({
   const showingRecent =
     searchResults.length === 0 &&
     searchTerm.length === 0 &&
-    !selectedTargetId &&
     recentMembers.length > 0
   const options = searchResults.length > 0 ? searchResults : recentMembers
   const listOpen = !dismissed && (searchResults.length > 0 || showingRecent)
@@ -161,6 +168,7 @@ export default function AddRelationshipForm({
             name='rel-search'
             type='text'
             placeholder={t('searchRelativePlaceholder')}
+            disabled={selected.length >= maxSelected && maxSelected > 1}
             value={searchTerm}
             role='combobox'
             aria-expanded={listOpen}
@@ -169,6 +177,8 @@ export default function AddRelationshipForm({
             aria-activedescendant={listOpen ? optionId(active) : undefined}
             autoComplete='off'
             onKeyDown={onSearchKeyDown}
+            onFocus={() => setDismissed(false)}
+            onClick={() => setDismissed(false)}
             onChange={(e) => {
               onSearchTermChange(e.target.value)
               setActive(0)
@@ -237,17 +247,41 @@ export default function AddRelationshipForm({
           <p role='status' aria-live='polite' className='sr-only'>
             {listOpen ? t('pickerResultsCount', { count: options.length }) : ''}
           </p>
-          {selectedTargetId && (
-            <p className='mt-1 text-sm text-green-600'>
-              {t('selectedPerson', { name: searchTerm })}
+          {spouseHint && (
+            <p className='mt-1 text-sm text-stone-500'>{spouseHint}</p>
+          )}
+          {newRelDirection === 'parent' && (
+            <p className='mt-1 text-sm text-stone-500'>
+              {t('multiParentHint')}
             </p>
+          )}
+          {newRelDirection === 'child' && (
+            <p className='mt-1 text-sm text-stone-500'>{t('multiChildHint')}</p>
+          )}
+          {selected.length > 0 && (
+            <ul className='mt-2 flex flex-wrap gap-2' aria-live='polite'>
+              {selected.map((p) => (
+                <li
+                  key={p.id}
+                  className='flex items-center gap-1 rounded-full bg-mint py-1 pr-1 pl-3 text-sm font-medium text-leaf'>
+                  {p.full_name}
+                  <button
+                    type='button'
+                    aria-label={t('removeSelected', { name: p.full_name })}
+                    onClick={() => onTargetRemove(p.id)}
+                    className='flex size-7 items-center justify-center rounded-full hover:bg-white/70'>
+                    ×
+                  </button>
+                </li>
+              ))}
+            </ul>
           )}
         </div>
 
         <div className='flex gap-2 pt-2'>
           <button
             onClick={onSave}
-            disabled={!selectedTargetId || processing}
+            disabled={selected.length === 0 || processing}
             className='flex-1 rounded-md bg-amber-700 py-2 text-sm font-medium text-white transition-colors hover:bg-amber-800 disabled:opacity-50 sm:rounded-lg sm:py-2.5'>
             {processing ? t('saving') : t('save')}
           </button>

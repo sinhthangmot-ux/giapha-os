@@ -4,6 +4,7 @@ import {
   applyGenerationUpdates,
   buildDescendantGenerationUpdates,
   buildLineageUpdates,
+  collectDescendantDepths,
   collectDescendants
 } from '@/utils/generationUpdates'
 import type { ComputedUpdate } from '@/utils/lineageCompute'
@@ -102,6 +103,33 @@ describe('buildDescendantGenerationUpdates', () => {
     ).toEqual([
       { id: 'a', generation: 2 },
       { id: 'b', generation: 1 }
+    ])
+  })
+
+  it('gives members without a generation root + depth', () => {
+    const rels = [
+      { person_a: 'r', person_b: 'c' },
+      { person_a: 'c', person_b: 'g' },
+      { person_a: 'g', person_b: 'r' }
+    ]
+    const depths = collectDescendantDepths(rels, 'r')
+    expect([...depths]).toEqual([
+      ['c', 1],
+      ['g', 2]
+    ])
+    expect(
+      buildDescendantGenerationUpdates(
+        [
+          { id: 'c', generation: null },
+          { id: 'g', generation: null }
+        ],
+        5,
+        5,
+        depths
+      )
+    ).toEqual([
+      { id: 'c', generation: 6 },
+      { id: 'g', generation: 7 }
     ])
   })
 

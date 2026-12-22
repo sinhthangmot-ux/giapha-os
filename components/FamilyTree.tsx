@@ -256,7 +256,7 @@ export default function FamilyTree({
 
   if (roots.length === 0)
     return (
-      <div className='p-10 text-center text-stone-500'>{t('noTreeData')}</div>
+      <div className='p-6 text-center text-stone-500'>{t('noTreeData')}</div>
     )
 
   return (

@@ -37,7 +37,7 @@ export default function InstallButton() {
         type='button'
         onClick={install}
         disabled={installing}
-        className='flex w-full items-center justify-center gap-2 rounded-xl bg-stone-900 px-6 py-3 font-medium text-white transition-colors hover:bg-stone-800 disabled:opacity-60'>
+        className='flex w-full items-center justify-center gap-2 rounded-xl bg-stone-900 px-4 py-3 font-medium text-white transition-colors hover:bg-stone-800 disabled:opacity-60'>
         {installing ? (
           <Loader2 className='size-5 animate-spin' aria-hidden='true' />
         ) : (

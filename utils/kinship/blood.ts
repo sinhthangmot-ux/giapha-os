@@ -147,6 +147,17 @@ function uncleAuntTerm(
   return joinAlternatives(paternal, maternal)
 }
 
+/**
+ * "Ông ", "Cụ ông "... in front of Chú/Bác/Cô for a sibling of an ancestor
+ * `depth` generations above A (3 = grandfather's sibling).
+ */
+function upperPrefix(depth: number, gender: Gender): string {
+  if (depth === 3) return byGenderOf(gender, 'Ông ', 'Bà ', 'Ông/Bà ')
+  if (depth === 4) return byGenderOf(gender, 'Cụ ông ', 'Cụ bà ', 'Cụ ông/bà ')
+  if (depth > 4) return ancestorTitle(depth - 1) + ' '
+  return ''
+}
+
 // ── Core Algorithm ──────────────────────────────────────────────────────────
 
 /**
@@ -242,11 +253,7 @@ export function resolveBloodTerms(
     const termForB = uncleAuntTerm(branchSide, seniority, genderB)
 
     // Nếu cách nhiều đời (ví dụ B là anh của ông nội)
-    let prefix = ''
-    if (depthA === 3) prefix = byGenderOf(genderB, 'Ông ', 'Bà ', 'Ông/Bà ')
-    else if (depthA === 4)
-      prefix = byGenderOf(genderB, 'Cụ ông ', 'Cụ bà ', 'Cụ ông/bà ')
-    else if (depthA > 4) prefix = ancestorTitle(depthA - 1) + ' '
+    const prefix = upperPrefix(depthA, genderB)
 
     return [
       (prefix + termForB).trim(),
@@ -302,16 +309,21 @@ export function resolveBloodTerms(
       if (genDiff > 0) {
         // B ở vế trên
         // B cùng đời với cha/mẹ của A: Bác/Chú/Cô họ hay Cậu/Dì họ
+        // Two or more generations up: Ông Chú, Bà Bác..., as for the siblings
+        // of a grandparent.
         const termForB =
           genDiff === 1
             ? `${uncleAuntTerm(side, seniority, genderB)} họ`
-            : byGenderOf(genderB, 'Ông họ', 'Bà họ', 'Ông/Bà họ')
+            : (
+                upperPrefix(genDiff + 1, genderB) +
+                uncleAuntTerm(side, seniority, genderB)
+              ).trim()
         return [
           termForB,
           'Cháu họ',
           withSeniority(
             { kind: 'relatives', side },
-            genDiff === 1 && side !== 'maternal' && seniority === 'unknown'
+            side !== 'maternal' && seniority === 'unknown'
           )
         ]
       } else {

@@ -2,14 +2,19 @@ import JsonLd from '@/components/JsonLd'
 import { getServerTranslations } from '@/lib/i18n/server'
 import { softwareApplicationJsonLd } from '@/lib/jsonLd'
 import { publicPageMetadata } from '@/lib/metadata'
+import { getSiteIdentity } from '@/utils/supabase/siteSettings'
 
 export async function generateMetadata() {
-  const { t, locale } = await getServerTranslations()
+  const [{ t, locale }, { fullName }] = await Promise.all([
+    getServerTranslations(),
+    getSiteIdentity()
+  ])
   return publicPageMetadata({
     title: t('aboutTitle'),
     description: t('aboutDescriptionShort'),
     path: '/about',
-    locale
+    locale,
+    siteName: fullName
   })
 }
 

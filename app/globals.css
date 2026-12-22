@@ -1,41 +1,292 @@
 @import 'tailwindcss';
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fbf6ea;
+  --foreground: #2b2016;
 }
 
 @theme inline {
+  /* tighter line spacing: more text per screen */
+  --leading-relaxed: 1.35;
+  --leading-snug: 1.2;
+  --text-xs--line-height: 1.3;
+  --text-sm--line-height: 1.35;
+  --text-base--line-height: 1.4;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
   /* Typography */
-  --font-sans: var(--font-inter);
-  --font-serif: var(--font-playfair);
+  --font-sans: var(--font-sans-vn);
+  --font-serif: var(--font-serif-vn);
 
-  --color-primary: #1c1917;
-  --color-secondary: #57534e;
-  --color-tertiary: #d97706;
-  --color-neutral: #fafaf9;
-  --color-surface: #ffffff;
-  --color-border: #e7e5e4;
-  --color-error: #dc2626;
-
+  /* Làng quê Việt: giấy dó, gỗ mít, đỏ son, vàng đồng. Tailwind's stone and
+     amber scales are re-tinted below, so every existing class follows. */
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
   --radius-xl: 16px;
   --radius-3xl: 24px;
 
-  --shadow-soft: 0 8px 30px rgb(0 0 0 / 0.04);
-  --shadow-soft-hover: 0 20px 40px rgb(0 0 0 / 0.08);
+  --shadow-soft: 0 8px 30px rgb(90 40 10 / 0.07);
+  --shadow-soft-hover: 0 20px 40px rgb(90 40 10 / 0.13);
+}
+
+/* Colours are not inlined, so html.dark can swap them (see below). */
+@theme {
+  --color-primary: #2b2016;
+  --color-secondary: #5e4d36;
+  --color-tertiary: #d9a22e;
+  --color-neutral: #fbf6ea;
+  --color-surface: #fffdf7;
+  --color-border: #e8d9b9;
+  --color-error: #b3261e;
+
+  --color-stone-50: #fbf6ea;
+  --color-stone-100: #f5ecd7;
+  --color-stone-200: #e8d9b9;
+  --color-stone-300: #d4bf94;
+  --color-stone-400: #7f6b4d;
+  --color-stone-500: #6e5a40;
+  --color-stone-600: #5e4d36;
+  --color-stone-700: #4d3f2c;
+  --color-stone-800: #3a2d1b;
+  --color-stone-900: #2b2016;
+  --color-stone-950: #1b140c;
+
+  --color-amber-50: #fdf3dc;
+  --color-amber-100: #fae4b0;
+  --color-amber-200: #f3cd7e;
+  --color-amber-300: #e6ac4f;
+  --color-amber-400: #d9622f;
+  --color-amber-500: #c4402a;
+  --color-amber-600: #a9301f;
+  --color-amber-700: #8f2519;
+  --color-amber-800: #741f16;
+  --color-amber-900: #5a1a13;
+
+  --color-lacquer: #9b2a1c;
+  --color-bronze: #b8872b;
+  /* leaf green and mint, matching the logo; leaf is dark enough for text on cream */
+  --color-leaf: #187a42;
+  --color-leaf-light: #58d68d;
+  --color-mint: #e3f4e1;
+}
+
+/* Dark theme (sơn mài): the same palette on black lacquer. Light and dark
+   scales are mirrored, so existing classes follow; solid fills that must stay
+   saturated are pinned below. */
+html.dark {
+  color-scheme: dark;
+  --background: #17110a;
+  --foreground: #f2e8d2;
+  --color-white: #211910;
+  --color-primary: #f2e8d2;
+  --color-secondary: #cdbd9f;
+  --color-neutral: #17110a;
+  --color-surface: #211910;
+  --color-border: #3a2d1b;
+  --color-stone-50: #17110a;
+  --color-stone-100: #1f1810;
+  --color-stone-200: #3a2d1b;
+  --color-stone-300: #55442b;
+  --color-stone-400: #a89478;
+  --color-stone-500: #bba98c;
+  --color-stone-600: #cdbd9f;
+  --color-stone-700: #ddd0b6;
+  --color-stone-800: #ebe1cc;
+  --color-stone-900: #f5ecd7;
+  --color-stone-950: #fbf6ea;
+  --color-amber-50: #2e1b10;
+  --color-amber-100: #3d2013;
+  --color-amber-200: #5a2a18;
+  --color-amber-300: #8f3a22;
+  --color-amber-400: #e0583f;
+  --color-amber-500: #e0583f;
+  --color-amber-600: #ef7a5f;
+  --color-amber-700: #f59a82;
+  --color-amber-800: #f9b8a5;
+  --color-amber-900: #fcd5c8;
+  --color-leaf: #58d68d;
+  --color-mint: #12301d;
+  --color-indigo-50: #1a1d38;
+  --color-indigo-100: #232850;
+  --color-indigo-200: #343c78;
+  --color-indigo-500: #8d97f0;
+  --color-indigo-600: #a5adf5;
+  --color-indigo-700: #bcc2f8;
+  --color-pink-50: #381a2a;
+  --color-pink-100: #4d2139;
+  --color-pink-200: #6e3052;
+  --color-pink-500: #f48fb8;
+  --color-pink-600: #f7a8c8;
+  --color-pink-700: #f9bfd7;
+  --color-rose-50: #381a22;
+  --color-rose-100: #4d2130;
+  --color-rose-200: #6e3040;
+  --color-rose-500: #f4909f;
+  --color-rose-600: #f7a8b4;
+  --color-rose-700: #f9bfc7;
+  --color-sky-50: #14283a;
+  --color-sky-100: #1a3650;
+  --color-sky-200: #264d70;
+  --color-sky-600: #7cc0f0;
+  --color-sky-700: #a3d4f6;
+  --color-violet-50: #221840;
+  --color-violet-200: #3a2a70;
+  --color-violet-400: #8f78d8;
+  --color-violet-500: #a590e8;
+  --color-teal-200: #17504c;
+  --color-teal-400: #3a9a92;
+  --color-teal-500: #52b5ac;
+  --color-indigo-300: #4a52a8;
+  --color-indigo-400: #5a63c8;
+  --color-pink-300: #8f3a63;
+  --color-pink-400: #b24a7c;
+  --color-violet-100: #2a1d4d;
+  --color-violet-300: #5b44a0;
+  --color-teal-50: #0f2e2c;
+  --color-teal-300: #2a7a73;
+  --color-violet-700: #c4b5fd;
+  --color-teal-100: #123a38;
+  --color-teal-700: #7fd8d0;
+  --color-blue-50: #14233a;
+  --color-blue-100: #1a3050;
+  --color-blue-600: #7ca6f0;
+  --color-blue-700: #a3c0f6;
+}
+/* text-white stays white on coloured fills even though --color-white is the surface */
+html.dark .text-white {
+  color: #fff;
+}
+/* surface text sits on red/green fills, so it stays light */
+html.dark .text-surface {
+  color: #fff;
+}
+html.dark .text-white\/80 {
+  color: rgb(255 255 255 / 0.8);
+}
+html.dark .text-white\/70 {
+  color: rgb(255 255 255 / 0.7);
+}
+html.dark .bg-amber-500 {
+  background-color: #c4402a;
+}
+html.dark .bg-amber-600 {
+  background-color: #a9301f;
+}
+html.dark .bg-amber-700 {
+  background-color: #8f2519;
+}
+html.dark .bg-amber-800 {
+  background-color: #741f16;
+}
+html.dark .bg-stone-900,
+html.dark .bg-stone-800,
+html.dark .bg-stone-700 {
+  background-color: #3a2d1b;
+}
+html.dark .bg-stone-500 {
+  background-color: #6e5a40;
+}
+html.dark .bg-stone-900\/40 {
+  background-color: rgb(0 0 0 / 0.55);
+}
+html.dark .bg-stone-900\/50 {
+  background-color: rgb(0 0 0 / 0.6);
+}
+html.dark .btn-primary,
+html.dark .badge-error {
+  color: #fff;
+}
+html.dark .btn-amber {
+  color: #2b2016;
+}
+html.dark .hover\:bg-amber-600:hover {
+  background-color: #a9301f;
+}
+html.dark .hover\:bg-amber-700:hover,
+html.dark .btn-primary:hover {
+  background-color: #8f2519;
+}
+html.dark .hover\:bg-amber-800:hover {
+  background-color: #741f16;
+}
+html.dark .dinh {
+  color: #e6b34a;
+}
+html.dark body {
+  background-image: none;
 }
 
 body {
-  background: var(
-    --color-neutral
-  ); /* Use neutral as default background per design */
-  color: var(--color-primary); /* Use primary for text */
+  line-height: 1.35;
+  background-color: var(--color-neutral);
+  /* giấy dó: faint fibre noise over warm paper */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .4 0 0 0 0 .2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  color: var(--color-primary);
+  -webkit-tap-highlight-color: transparent;
+  /* installed app: no pull-to-refresh bounce revealing a white edge */
+  overscroll-behavior-y: none;
+}
+
+/* Notched phones in standalone mode */
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Họa tiết hồi văn: a red and gold meander strip for headers and footers */
+.motif-band {
+  height: 10px;
+  background-color: var(--color-lacquer);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10' viewBox='0 0 20 10'%3E%3Cpath d='M0 9h6V3h8v4H9V5' fill='none' stroke='%23e6b34a' stroke-width='1.4'/%3E%3Cpath d='M14 9h6' fill='none' stroke='%23e6b34a' stroke-width='1.4'/%3E%3C/svg%3E");
+  background-size: 20px 10px;
+  /* thin leaf-green line under the strip */
+  border-bottom: 3px solid var(--color-leaf);
+  box-sizing: content-box;
+}
+
+/* A gold hairline with a lotus-bud centre, for section breaks */
+.divider-sen {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-bronze);
+}
+.divider-sen::before,
+.divider-sen::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(to right, transparent, currentColor, transparent);
+}
+
+/* Press-and-hold drag of tree cards: no text selection or phone callout */
+[data-person-id] {
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+body.person-dragging {
+  cursor: grabbing;
+}
+[data-drop-target='true'] {
+  outline: 3px solid var(--color-leaf-light);
+  outline-offset: 2px;
+  border-radius: 1.5rem;
+}
+
+/* Bottom tab bar is fixed on phones: keep page content clear of it */
+@media (max-width: 767px) {
+  body.has-bottom-nav {
+    padding-bottom: calc(4.25rem + env(safe-area-inset-bottom));
+  }
+  /* the install hint floats above the tab bar, not over it */
+  body.has-bottom-nav .install-prompt {
+    bottom: calc(3.5rem + env(safe-area-inset-bottom));
+    padding-bottom: 0.75rem;
+  }
 }
 
 /* Fix iOS auto-zoom when focusing on inputs */
@@ -51,6 +302,19 @@ button,
 a,
 select {
   cursor: pointer;
+}
+
+/* Fingers: a comfortable minimum hit area for form controls on touch screens */
+@media (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio']),
+  select,
+  .btn,
+  .btn-outline,
+  .btn-primary,
+  .btn-secondary,
+  .btn-amber {
+    min-height: 44px;
+  }
 }
 
 /* Visible keyboard focus (amber is the design system's focus color) */
@@ -153,7 +417,7 @@ select {
 
 /* Design system buttons */
 .btn-primary {
-  @apply inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-4 text-sm font-medium text-surface transition duration-300 hover:-translate-y-1 hover:bg-[#292524] hover:shadow-soft-hover;
+  @apply inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-lacquer px-4 py-4 text-sm font-medium text-white transition duration-300 hover:-translate-y-1 hover:bg-amber-700 hover:shadow-soft-hover;
 }
 
 .btn-amber {
@@ -174,7 +438,13 @@ select {
 }
 
 .card-feature {
-  @apply rounded-3xl bg-white/70 p-[32px] shadow-soft backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:shadow-soft-hover;
+  @apply rounded-3xl bg-surface/80 p-[22px] shadow-soft backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:shadow-soft-hover;
+}
+
+@media (max-width: 639px) {
+  .card-feature {
+    padding: 22px;
+  }
 }
 
 .title {

@@ -3,14 +3,14 @@
 import Image from 'next/image'
 import { memo } from 'react'
 
+import { DeceasedBand } from '@/components/CardMarks'
 import { useAvatarUrl } from '@/context/AvatarUrlContext'
 import { useMemberListView } from '@/context/useMemberListView'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { Person } from '@/types'
 import { lifeYearsLabel } from '@/utils/memberSearch'
-import { getAvatarBg } from '@/utils/styleHelpers'
+import { getAvatarBg, inLawOf } from '@/utils/styleHelpers'
 
-import DefaultAvatar from './DefaultAvatar'
 import { FemaleIcon, MaleIcon } from './GenderIcons'
 
 interface PersonCardProps {
@@ -18,37 +18,52 @@ interface PersonCardProps {
 }
 
 function getGenderStyle(gender: string) {
-  if (gender === 'male') return 'bg-sky-100 text-sky-600'
-  if (gender === 'female') return 'bg-rose-100 text-rose-600'
+  if (gender === 'male') return 'bg-indigo-100 text-indigo-600'
+  if (gender === 'female') return 'bg-pink-100 text-pink-600'
   return 'bg-stone-100 text-stone-600'
+}
+
+// Whole-card tint: con dâu violet, con rể teal, otherwise by gender.
+function tintOf(person: Person) {
+  const inLaw = inLawOf(person.gender, 0, person.is_in_law)
+  if (inLaw === 'dau') return 'border-violet-400 bg-violet-100'
+  if (inLaw === 're') return 'border-teal-400 bg-teal-100'
+  if (person.gender === 'male') return 'border-indigo-300 bg-indigo-100'
+  if (person.gender === 'female') return 'border-pink-300 bg-pink-100'
+  return 'border-border bg-surface'
 }
 
 function PersonAvatar({ person }: { person: Person }) {
   const { t } = useI18n()
   const avatarUrl = useAvatarUrl()
+  const inLaw = inLawOf(person.gender, 0, person.is_in_law)
   return (
-    <div className='relative'>
+    <div className='relative shrink-0'>
       <div
-        className={`flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full text-sm font-medium text-white shadow-lg ring-2 ring-white transition-transform duration-300 group-hover:scale-105 sm:size-16 ${getAvatarBg(person.gender)}`}>
+        className={`flex size-9 items-center justify-center overflow-hidden rounded-full text-sm font-semibold text-white shadow ring-2 ring-white ${getAvatarBg(person.gender, inLaw)}`}>
         {avatarUrl(person.avatar_url) ? (
           <Image
             unoptimized
             src={avatarUrl(person.avatar_url)!}
             alt=''
-            width={32}
-            height={32}
+            width={36}
+            height={36}
             className='h-full w-full object-cover'
           />
         ) : (
-          <DefaultAvatar gender={person.gender} size={32} />
+          // No photo: the initial on the category colour (men indigo, women
+          // pink, con dâu violet, con rể teal).
+          <span aria-hidden='true'>
+            {person.full_name.trim().split(/\s+/).pop()?.charAt(0)}
+          </span>
         )}
       </div>
       <div
-        className={`absolute right-0 bottom-0 flex size-5 items-center justify-center rounded-full shadow-sm ring-2 ring-white ${getGenderStyle(person.gender)}`}>
+        className={`absolute -right-0.5 -bottom-0.5 flex size-3.5 items-center justify-center rounded-full ring-1 ring-white ${getGenderStyle(person.gender)}`}>
         {person.gender === 'male' ? (
-          <MaleIcon className='size-5' label={t('male')} />
+          <MaleIcon className='size-3.5' label={t('male')} />
         ) : person.gender === 'female' ? (
-          <FemaleIcon className='size-5' label={t('female')} />
+          <FemaleIcon className='size-3.5' label={t('female')} />
         ) : null}
       </div>
     </div>
@@ -79,9 +94,9 @@ export function PersonBadges({
         <span
           className={`inline-flex items-center rounded-md border px-2 py-0.5 text-sm font-medium sm:text-sm ${
             person.gender === 'male'
-              ? 'border-sky-200/60 bg-sky-50 text-sky-700'
+              ? 'border-indigo-200/60 bg-indigo-50 text-indigo-700'
               : person.gender === 'female'
-                ? 'border-rose-200/60 bg-rose-50 text-rose-700'
+                ? 'border-pink-200/60 bg-pink-50 text-pink-700'
                 : 'border-stone-200/60 bg-stone-50 text-stone-700'
           }`}>
           {person.gender === 'male'
@@ -114,44 +129,35 @@ export function PersonBadges({
 
 function PersonCard({ person }: PersonCardProps) {
   const { setMemberModalId } = useMemberListView()
+  const { t } = useI18n()
 
   const isDeceased = person.is_deceased
 
+  // Two lines: the name, then the years (left) and birth order (right).
   return (
     <button
       type='button'
       onClick={() => setMemberModalId(person.id)}
-      className={`group relative block overflow-hidden rounded-3xl border border-border bg-white/60 p-2 transition duration-300 hover:-translate-y-1 hover:border-tertiary hover:bg-surface/90 sm:p-4 ${isDeceased ? 'opacity-80 grayscale-[0.3]' : ''}`}>
-      {/* Decorative gradient blob */}
-      {/* <div
-        className={`absolute -right-10 -top-10 w-32 h-32 rounded-full blur-[50px] opacity-20 transition duration-500 group-hover:opacity-40 group-hover:scale-125 ${person.gender === "male" ? "bg-sky-400" : person.gender === "female" ? "bg-rose-400" : "bg-stone-400"}`}
-      /> */}
-
-      <div className='relative z-10 flex items-center space-x-4'>
+      className={`group relative block w-full rounded-xl border px-2.5 py-1.5 text-left transition duration-300 hover:-translate-y-0.5 hover:shadow-soft-hover ${tintOf(person)} ${isDeceased ? 'opacity-85' : ''}`}>
+      {isDeceased && <DeceasedBand />}
+      <div className='flex items-center gap-2'>
         <PersonAvatar person={person} />
-
         <div className='min-w-0 flex-1'>
-          <h3 className='mb-1.5 truncate text-left text-base font-semibold text-stone-900 transition-colors group-hover:text-amber-700 sm:text-lg'>
+          <h3 className='truncate text-sm leading-tight font-semibold text-stone-900 group-hover:text-amber-700'>
             {person.full_name}
           </h3>
-          <p className='flex items-center gap-1.5 truncate text-sm font-medium text-stone-500'>
-            <svg
-              className='size-4 shrink-0 text-stone-400'
-              fill='none'
-              viewBox='0 0 24 24'
-              stroke='currentColor'>
-              <path
-                strokeLinecap='round'
-                strokeLinejoin='round'
-                strokeWidth={2}
-                d='M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z'
-              />
-            </svg>
+          <p className='flex justify-between gap-2 text-xs leading-tight text-stone-600'>
             <span className='truncate'>
               {lifeYearsLabel({ ...person, is_deceased: isDeceased }, '...')}
             </span>
+            {person.birth_order != null && !person.is_in_law && (
+              <span className='shrink-0'>
+                {person.birth_order === 1
+                  ? t('firstChild')
+                  : t('nthChild', { count: person.birth_order })}
+              </span>
+            )}
           </p>
-          <PersonBadges person={person} isDeceased={isDeceased} />
         </div>
       </div>
     </button>
