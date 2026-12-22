@@ -19,6 +19,7 @@ import {
   daysUntilLabel,
   eventTitle,
   formatEventDateLabel,
+  formatEventDateNote,
   getEventYearsInfo
 } from '@/utils/eventCardLabels'
 import { FamilyEvent } from '@/utils/eventHelpers'
@@ -121,6 +122,7 @@ export default function EventCard({
 
   const yearsInfo = getEventYearsInfo(event, isBirthday, t)
   const dateLabel = formatEventDateLabel(event, t)
+  const dateNote = formatEventDateNote(event, t)
 
   return (
     <m.div
@@ -174,6 +176,9 @@ export default function EventCard({
           <p className='flex items-center gap-1.5 text-sm leading-snug text-stone-500 sm:text-sm'>
             <CalendarDays className='size-3.5 shrink-0' />
             <span className='font-medium text-stone-600'>{dateLabel}</span>
+            {dateNote && (
+              <span className='text-xs text-stone-400'>({dateNote})</span>
+            )}
             {yearsInfo && <span className='text-stone-500'>· {yearsInfo}</span>}
           </p>
 

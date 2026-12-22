@@ -43,8 +43,8 @@ export default function KinshipGuideSections() {
   const [showRegional, setShowRegional] = useState(false)
 
   return (
-    <div className='space-y-4 border-t border-stone-200/60 pt-6'>
-      <div className='flex flex-wrap items-center gap-6'>
+    <div className='space-y-4 border-t border-stone-200/60 pt-4'>
+      <div className='flex flex-wrap items-center gap-4'>
         <button
           onClick={() => {
             setShowGuide((v) => !v)

@@ -8,6 +8,8 @@ import BaseToolbar, { type BaseToolbarProps } from './BaseToolbar'
 
 interface MindmapToolbarProps extends BaseToolbarProps {
   setExpandSignal: (val: { type: 'expand' | 'collapse'; ts: number }) => void
+  /** Shown before the expand controls (the map/list switch). */
+  leading?: React.ReactNode
 }
 
 export function MindmapExpandControls({
@@ -47,10 +49,12 @@ export function MindmapExpandControls({
 
 export default function MindmapToolbar({
   setExpandSignal,
+  leading,
   ...baseProps
 }: MindmapToolbarProps) {
   return (
     <BaseToolbar {...baseProps}>
+      {leading}
       <MindmapExpandControls setExpandSignal={setExpandSignal} />
     </BaseToolbar>
   )

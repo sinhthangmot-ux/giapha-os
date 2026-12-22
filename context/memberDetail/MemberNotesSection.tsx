@@ -18,7 +18,7 @@ export default function MemberNotesSection({ note }: { note: string }) {
         <Info className='size-5 text-amber-600' />
         {t('notes')}
       </h2>
-      <div className='relative overflow-hidden rounded-2xl border border-stone-200/60 bg-white p-5 sm:p-6'>
+      <div className='relative overflow-hidden rounded-2xl border border-stone-200/60 bg-white p-5 sm:p-4'>
         {note ? (
           <div className='flex flex-col'>
             <div

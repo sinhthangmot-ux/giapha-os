@@ -140,6 +140,28 @@ describe('great-uncles and great-aunts', () => {
     }
   )
 
+  test('a cousin of the grandfather is Ông Chú, not "Ông họ"', () => {
+    const persons = [
+      person('G', 'male'),
+      person('X', 'male', { birth_order: 1 }),
+      person('P', 'male'),
+      person('Q', 'male'),
+      person('A', 'male'),
+      person('Y', 'male', { birth_order: 2 }),
+      person('B', 'male')
+    ]
+    const rels = [
+      child('G', 'X'),
+      child('X', 'P'),
+      child('P', 'Q'),
+      child('Q', 'A'),
+      child('G', 'Y'),
+      child('Y', 'B')
+    ]
+    const r = computeKinship(persons[4], persons[6], persons, rels)!
+    expect(r.aCallsB).toBe('Ông Chú')
+  })
+
   test('grandmother’s brother is Ông Cậu, on the father’s (paternal) side', () => {
     const r = greatUncle('male', 1, 2, 'female')
     expect([r.aCallsB, r.bCallsA]).toEqual(['Ông Cậu', 'Cháu'])

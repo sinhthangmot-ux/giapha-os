@@ -40,11 +40,11 @@ export default function MemberPrivateFields({
       initial='hidden'
       animate='show'
       transition={{ delay: 0.1 }}
-      className='relative overflow-hidden rounded-2xl border border-amber-200/50 bg-linear-to-br from-amber-50/80 to-stone-50/80 p-5 sm:p-8'>
+      className='relative overflow-hidden rounded-2xl border border-amber-200/50 bg-linear-to-br from-amber-50/80 to-stone-50/80 p-5 sm:p-5'>
       {/* Decorative Background Icon */}
       <Lock className='absolute -right-6 -bottom-6 h-32 w-32 rotate-12 text-amber-500/5' />
 
-      <h3 className='relative z-10 mb-6 flex items-center gap-2 border-b border-amber-200/50 pb-4 font-serif text-lg font-semibold text-amber-900 sm:text-xl'>
+      <h3 className='relative z-10 mb-4 flex items-center gap-2 border-b border-amber-200/50 pb-4 font-serif text-lg font-semibold text-amber-900 sm:text-xl'>
         <span className='rounded-lg bg-amber-100/80 p-1.5 text-amber-700 shadow-xs'>
           <Lock className='size-4' />
         </span>
@@ -60,7 +60,7 @@ export default function MemberPrivateFields({
           {t('privateLoadFailed')}
         </p>
       )}
-      <div className='relative z-10 grid grid-cols-1 gap-6 md:grid-cols-2'>
+      <div className='relative z-10 grid grid-cols-1 gap-4 md:grid-cols-2'>
         <div>
           <label
             htmlFor='member-phone'

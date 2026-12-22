@@ -9,9 +9,11 @@ import {
   useCallback,
   useEffect,
   useEffectEvent,
+  useMemo,
   useState
 } from 'react'
 
+import type { PersonNode, RelEdge } from '@/components/kinship/kinshipTypes'
 import {
   CreatePanel,
   DetailPanel,
@@ -27,7 +29,8 @@ import { useI18n } from '@/lib/i18n/useI18n'
 import { Person } from '@/types'
 import { createLatestGuard } from '@/utils/latestOnly'
 import { shouldCloseMemberModalOnEscape } from '@/utils/memberModalEscape'
-import { fetchPrivateDetails } from '@/utils/privateDetails'
+import { fetchPrivateDetails, mergeFormData } from '@/utils/privateDetails'
+import { viewerKinshipTerm } from '@/utils/viewerKinshipTerm'
 
 export function ModalHeaderActions({
   isEditing,
@@ -102,6 +105,7 @@ function ModalBody({
   formInitialData,
   isAdmin,
   canEdit,
+  kinshipTerm,
   onClose,
   onEditSuccess,
   onCreateSuccess,
@@ -117,6 +121,7 @@ function ModalBody({
   formInitialData: Person | undefined
   isAdmin: boolean
   canEdit: boolean
+  kinshipTerm: string
   onClose: () => void
   onEditSuccess: (personId: string) => void
   onCreateSuccess: (personId: string) => void
@@ -153,6 +158,7 @@ function ModalBody({
         privateData={privateData}
         isAdmin={isAdmin}
         canEdit={canEdit}
+        kinshipTerm={kinshipTerm}
       />
     )
   }
@@ -161,7 +167,15 @@ function ModalBody({
   return panel
 }
 
-export default function MemberDetailModal() {
+export default function MemberDetailModal({
+  persons,
+  relationships,
+  viewerPersonId
+}: {
+  persons?: PersonNode[]
+  relationships?: RelEdge[]
+  viewerPersonId?: string | null
+}) {
   const { t } = useI18n()
   const {
     memberModalId: memberId,
@@ -192,6 +206,19 @@ export default function MemberDetailModal() {
   // View/Edit never act on the previous member while the next one loads
   // (kept while closing so the exit animation still shows it).
   const shownPerson = !memberId || person?.id === memberId ? person : null
+
+  const kinshipTerm = useMemo(
+    () =>
+      shownPerson
+        ? viewerKinshipTerm(
+            viewerPersonId,
+            shownPerson.id,
+            persons,
+            relationships
+          )
+        : '',
+    [shownPerson, viewerPersonId, persons, relationships]
+  )
 
   const closeModal = useCallback(() => {
     setMemberModalId(null)
@@ -311,7 +338,7 @@ export default function MemberDetailModal() {
 
   // initialData for MemberForm — merge public + private
   const formInitialData = shownPerson
-    ? { ...shownPerson, ...(privateData ?? {}) }
+    ? mergeFormData(shownPerson, privateData)
     : undefined
 
   return (
@@ -324,7 +351,7 @@ export default function MemberDetailModal() {
           transition={{ duration: 0.15, ease: 'easeOut' }}
           ref={dialogRef}
           aria-label={dialogLabel}
-          className='items-center justify-center bg-stone-900/50 outline-none open:flex sm:p-6'>
+          className='items-center justify-center bg-stone-900/50 outline-none open:flex sm:p-4'>
           {/* Click-away backdrop (disabled while editing/creating to avoid accidental close) */}
           {!isEditing && !showCreateMember && (
             <button
@@ -368,6 +395,7 @@ export default function MemberDetailModal() {
               formInitialData={formInitialData}
               isAdmin={isAdmin}
               canEdit={canEdit}
+              kinshipTerm={kinshipTerm}
               onClose={closeModal}
               onEditSuccess={handleEditSuccess}
               onCreateSuccess={handleCreateSuccess}

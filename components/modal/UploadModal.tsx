@@ -230,7 +230,7 @@ export default function UploadModal({
           transition={{ duration: 0.2 }}
           ref={dialogRef}
           aria-labelledby={titleId}
-          className='items-center justify-center bg-stone-900/40 p-4 backdrop-blur-sm outline-none open:flex sm:p-6'>
+          className='items-center justify-center bg-stone-900/40 p-4 backdrop-blur-sm outline-none open:flex sm:p-4'>
           {/* Click-away backdrop */}
           <button
             type='button'
@@ -258,17 +258,17 @@ export default function UploadModal({
               </button>
             </div>
 
-            <div className='custom-scrollbar flex-1 overflow-y-auto px-4 pt-16 pb-8 sm:px-8'>
+            <div className='custom-scrollbar flex-1 overflow-y-auto px-4 pt-16 pb-5 sm:px-5'>
               <h2
                 id={titleId}
-                className='mb-6 font-serif text-xl font-semibold text-stone-800'>
+                className='mb-4 font-serif text-xl font-semibold text-stone-800'>
                 {initialData ? t('editImage') : t('addToGallery')}
               </h2>
 
               <form
                 id='upload-form'
                 onSubmit={handleSubmit}
-                className='space-y-6'>
+                className='space-y-4'>
                 <UploadDropzone
                   preview={
                     preview ??

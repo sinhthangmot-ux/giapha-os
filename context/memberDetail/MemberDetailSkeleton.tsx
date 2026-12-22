@@ -12,20 +12,20 @@ export function MemberDetailSkeleton({ label }: { label: string }) {
       <div className='relative h-28 bg-stone-100 sm:h-36' aria-hidden='true'>
         <div className='absolute -bottom-12 left-6 size-24 rounded-full border-4 border-white bg-stone-200 motion-safe:animate-pulse sm:-bottom-16 sm:left-8 sm:size-32 sm:border-[6px]' />
       </div>
-      <div className='px-6 pt-16 pb-8 sm:px-8 sm:pt-20' aria-hidden='true'>
+      <div className='px-4 pt-16 pb-5 sm:px-5 sm:pt-20' aria-hidden='true'>
         {/* Name, as MemberNameHeader */}
         <div className={`h-8 w-64 max-w-full sm:h-9 ${BLOCK}`} />
         {/* Birth, death and age cards, as MemberInfoCards */}
-        <div className='mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3'>
+        <div className='mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3'>
           {[0, 1, 2].map((i) => (
             <CardSkeleton key={i} />
           ))}
           <DescendantsSkeleton />
         </div>
-        <div className='mt-8 grid grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-3'>
+        <div className='mt-5 grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-3'>
           <div className='space-y-4 lg:col-span-2'>
             <div className={`h-6 w-32 ${BLOCK}`} />
-            <div className='rounded-2xl border border-stone-200/60 bg-white p-4 sm:p-6'>
+            <div className='rounded-2xl border border-stone-200/60 bg-white p-4 sm:p-4'>
               <FamilySkeleton />
             </div>
           </div>

@@ -14,13 +14,15 @@ Phù hợp với người Việt Nam.
 
 ## Tài liệu
 
-| Tài liệu                                       | Nội dung                                                                  |
-| ---------------------------------------------- | ------------------------------------------------------------------------- |
-| [Cài đặt](docs/vi/cai-dat.md)                  | Tạo database Supabase, deploy Vercel, chạy local, Docker, lỗi khi đăng ký |
-| [Tài khoản và đăng nhập](docs/vi/tai-khoan.md) | Tài khoản đầu tiên, duyệt tài khoản mới, email thông báo, Google/Facebook |
-| [Nâng cấp](docs/vi/nang-cap.md)                | Nâng cấp trong Dashboard, migration database, cập nhật source code        |
-| [Tính năng chi tiết](docs/vi/tinh-nang.md)     | Âm lịch và ngày giỗ, file .ics, kiểm tra dữ liệu, sao lưu, ảnh            |
-| [GEDCOM](docs/vi/gedcom.md)                    | Xuất/nhập GEDCOM với Gramps, MyHeritage và các chương trình khác          |
+| Tài liệu                                          | Nội dung                                                                     |
+| ------------------------------------------------- | ---------------------------------------------------------------------------- |
+| [Cài đặt](docs/vi/cai-dat.md)                     | Tạo database Supabase, deploy Vercel, chạy local, Docker, lỗi khi đăng ký    |
+| [Tài khoản và đăng nhập](docs/vi/tai-khoan.md)    | Tài khoản đầu tiên, duyệt tài khoản mới, email thông báo, Google/Facebook    |
+| [Cloudflare](docs/vi/cloudflare.md)               | Deploy Cloudflare Workers, cron, cài lên điện thoại                          |
+| [Thiết lập hạ tầng](docs/vi/thiet-lap-ha-tang.md) | Nhật ký thiết lập Supabase, Cloudflare, Google, Facebook, liên kết tài khoản |
+| [Nâng cấp](docs/vi/nang-cap.md)                   | Nâng cấp trong Dashboard, migration database, cập nhật source code           |
+| [Tính năng chi tiết](docs/vi/tinh-nang.md)        | Âm lịch và ngày giỗ, file .ics, kiểm tra dữ liệu, sao lưu, ảnh               |
+| [GEDCOM](docs/vi/gedcom.md)                       | Xuất/nhập GEDCOM với Gramps, MyHeritage và các chương trình khác             |
 
 ## Các tính năng chính
 

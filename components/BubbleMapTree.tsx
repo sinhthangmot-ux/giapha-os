@@ -21,7 +21,13 @@ import { useBubbleTreeRender } from '@/hooks/useBubbleTreeRender'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { Person, Relationship } from '@/types'
 import { prepareBubbleExport } from '@/utils/bubbleExport'
-import { buildBubbleGraph, GraphLink, GraphNode } from '@/utils/bubbleGraph'
+import {
+  buildBubbleGraph,
+  ExtraParent,
+  GraphLink,
+  GraphNode,
+  parentOf
+} from '@/utils/bubbleGraph'
 import { bubbleNodeLabel } from '@/utils/bubbleLayout'
 import { fitBubbleView } from '@/utils/bubbleTreeRenderer'
 
@@ -53,11 +59,21 @@ export default function BubbleMapTree({
   const [error, setError] = useState<Error | null>(null)
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
   const [zoomLevel, setZoomLevel] = useState(1)
+  // Every 5 s the bubbles fade to green (alive) or grey (deceased), then back.
+  const [showStatus, setShowStatus] = useState(false)
   const [isFullscreen, setIsFullscreen] = useState(false)
 
+  // Parents revealed by clicking nodes: each click adds one generation above.
+  const [extraParents, setExtraParents] = useState<ExtraParent[]>([])
+  const [extraFor, setExtraFor] = useState(roots)
+  if (extraFor !== roots) {
+    setExtraFor(roots)
+    setExtraParents([])
+  }
+
   const { nodes, links } = useMemo(
-    () => buildBubbleGraph(personsMap, relationships, roots),
-    [personsMap, relationships, roots]
+    () => buildBubbleGraph(personsMap, relationships, roots, extraParents),
+    [personsMap, relationships, roots, extraParents]
   )
 
   const effectiveSelectedNodeId =
@@ -99,8 +115,18 @@ export default function BubbleMapTree({
       })
     }
 
+    // The generations revealed above the selection stay in view too.
+    let up: string | undefined = effectiveSelectedNodeId
+    while (up) {
+      const parent: ExtraParent | undefined = extraParents.find(
+        (e) => e.childId === up
+      )
+      up = parent?.parentId
+      if (up) descendantIds.add(up)
+    }
+
     return descendantIds
-  }, [effectiveSelectedNodeId, relationships])
+  }, [effectiveSelectedNodeId, relationships, extraParents])
 
   useEffect(() => {
     const handleFullscreenChange = () => {
@@ -120,9 +146,18 @@ export default function BubbleMapTree({
   )
   const handleSelectionClear = useCallback(() => setSelectedNodeId(null), [])
   const handleNodeClick = useCallback(
-    (nodeId: string) =>
-      setSelectedNodeId((currentId) => (currentId === nodeId ? null : nodeId)),
-    []
+    (nodeId: string) => {
+      setSelectedNodeId((currentId) => (currentId === nodeId ? null : nodeId))
+      const parentId = parentOf(nodeId, personsMap, relationships)
+      if (parentId) {
+        setExtraParents((prev) =>
+          prev.some((e) => e.parentId === parentId)
+            ? prev
+            : [...prev, { parentId, childId: nodeId }]
+        )
+      }
+    },
+    [personsMap, relationships]
   )
   const handleRenderError = useCallback(
     (renderError: Error) => setError(renderError),
@@ -155,6 +190,12 @@ export default function BubbleMapTree({
   })
 
   // Update visual emphasis without rebuilding the force simulation.
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const timer = setInterval(() => setShowStatus((v) => !v), 5000)
+    return () => clearInterval(timer)
+  }, [])
+
   useEffect(() => {
     if (!svgRef.current) return
 
@@ -194,6 +235,17 @@ export default function BubbleMapTree({
         return node.isRoot ? 4 : 2
       })
 
+    nodeSelection
+      .selectAll<SVGRectElement, GraphNode>('rect.bubble-status')
+      .transition()
+      .duration(900)
+      .attr('fill-opacity', (node) =>
+        showStatus && effectiveSelectedNodeId !== node.id ? 1 : 0
+      )
+      .attr('stroke-opacity', (node) =>
+        showStatus && effectiveSelectedNodeId !== node.id ? 1 : 0
+      )
+
     linkSelection
       .transition()
       .duration(250)
@@ -227,7 +279,7 @@ export default function BubbleMapTree({
 
         return isHighlighted ? 3 : 2
       })
-  }, [effectiveSelectedNodeId, highlightedNodeIds])
+  }, [effectiveSelectedNodeId, highlightedNodeIds, showStatus])
 
   const changeZoom = (nextLevel: number) => {
     if (!svgRef.current || !zoomRef.current) return

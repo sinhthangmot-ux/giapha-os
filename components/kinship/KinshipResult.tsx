@@ -35,7 +35,7 @@ export default function KinshipResult({
   return (
     <AnimatePresence mode='wait'>
       {result === null ? (
-        <m.div key='same' className='py-8 text-center text-stone-500'>
+        <m.div key='same' className='py-5 text-center text-stone-500'>
           {t('chooseDifferentMembers')}
         </m.div>
       ) : (
@@ -99,7 +99,7 @@ export default function KinshipResult({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.25 }}
-              className='rounded-2xl border border-stone-200/60 bg-stone-50 px-6 py-5'>
+              className='rounded-2xl border border-stone-200/60 bg-stone-50 px-4 py-5'>
               <div className='mb-4 flex items-center gap-2'>
                 <GitMerge className='size-4 text-stone-500' />
                 <p className='text-sm font-medium text-stone-500'>

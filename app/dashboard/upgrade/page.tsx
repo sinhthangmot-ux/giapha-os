@@ -25,9 +25,9 @@ export default async function UpgradePage() {
   const migrationStatus = await getMigrationStatus()
 
   return (
-    <main className='relative flex w-full flex-1 flex-col overflow-auto bg-stone-50/50 pt-8'>
-      <div className='relative z-10 mx-auto w-full max-w-7xl px-4 pb-8 sm:px-6 lg:px-8'>
-        <div className='mb-8 flex flex-col items-start justify-between sm:flex-row sm:items-center'>
+    <main className='relative flex w-full flex-1 flex-col overflow-auto bg-stone-50/50 pt-5'>
+      <div className='relative z-10 mx-auto w-full max-w-7xl px-4 pb-5 sm:px-4 lg:px-5'>
+        <div className='mb-5 flex flex-col items-start justify-between sm:flex-row sm:items-center'>
           <div>
             <h1 className='title'>{t('upgradeCheckTitle')}</h1>
             <p className='mt-2 max-w-2xl text-sm text-stone-500 sm:text-sm'>

@@ -111,7 +111,7 @@ function LifespanCard({ lifespan }: Pick<FamilyStatsResult, 'lifespan'>) {
       </dl>
       {lifespan.byDecade.length > 0 && (
         <>
-          <h3 className='mt-6 mb-3 text-sm font-semibold text-stone-600'>
+          <h3 className='mt-4 mb-3 text-sm font-semibold text-stone-600'>
             {t('lifespanByDecade')}
           </h3>
           <div className='space-y-3'>
@@ -148,7 +148,7 @@ export default function FamilyStats({ stats }: FamilyStatsProps) {
   const { t } = useI18n()
 
   return (
-    <div className='space-y-8'>
+    <div className='space-y-5'>
       {/* Stat Cards Grid */}
       <StatCardsGrid stats={stats} />
 
@@ -187,7 +187,7 @@ export default function FamilyStats({ stats }: FamilyStatsProps) {
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: 0.65 }}
-        className='rounded-2xl border border-stone-200/60 bg-white/80 p-6'>
+        className='rounded-2xl border border-stone-200/60 bg-white/80 p-4'>
         <h2 className='mb-5 flex items-center gap-2 text-base font-semibold text-stone-700'>
           <Users className='size-4 text-stone-500' />
           {t('genderRatio')}
@@ -221,7 +221,7 @@ export default function FamilyStats({ stats }: FamilyStatsProps) {
             </>
           )}
         </div>
-        <div className='mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm'>
+        <div className='mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm'>
           <span className='flex items-center gap-2 text-stone-600'>
             <span className='inline-block size-3 rounded-full bg-blue-400' />
             {t('male')} — {t('peopleCount', { count: stats.male })} (
@@ -247,7 +247,7 @@ export default function FamilyStats({ stats }: FamilyStatsProps) {
       </m.div>
 
       {/* Grid for Zodiacs */}
-      <div className='grid grid-cols-1 gap-8 md:grid-cols-2'>
+      <div className='grid grid-cols-1 gap-5 md:grid-cols-2'>
         {/* Zodiac Breakdown */}
         {stats.zodiacBreakdown.length > 0 && (
           <m.div

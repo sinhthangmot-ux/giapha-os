@@ -82,7 +82,7 @@ export default function ImportConfirmModal({
           initial={{ opacity: 0, scale: 0.95, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 10 }}
-          className='relative z-10 w-full max-w-md rounded-2xl border border-stone-200/60 bg-white p-6'>
+          className='relative z-10 w-full max-w-md rounded-2xl border border-stone-200/60 bg-white p-4'>
           <div className='mb-5 flex items-start gap-4'>
             <div
               className={`mt-1 shrink-0 rounded-full p-3 ${
@@ -237,7 +237,7 @@ export default function ImportConfirmModal({
             </div>
           </div>
 
-          <div className='mt-6 flex justify-end gap-3'>
+          <div className='mt-4 flex justify-end gap-3'>
             <button
               onClick={onCancel}
               data-autofocus

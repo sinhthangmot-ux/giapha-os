@@ -15,6 +15,8 @@ interface QuickAddSpouseFormProps {
   error: string | null
   onSave: () => void
   onCancel: () => void
+  /** Switch to picking someone already in the tree. */
+  onPickExisting?: () => void
 }
 
 export default function QuickAddSpouseForm({
@@ -28,7 +30,8 @@ export default function QuickAddSpouseForm({
   processing,
   error,
   onSave,
-  onCancel
+  onCancel,
+  onPickExisting
 }: QuickAddSpouseFormProps) {
   const { t } = useI18n()
   return (
@@ -36,6 +39,15 @@ export default function QuickAddSpouseForm({
       <h4 className='mb-3 text-base font-semibold text-rose-800'>
         {t('addQuickSpouse')}
       </h4>
+
+      {onPickExisting && (
+        <button
+          type='button'
+          onClick={onPickExisting}
+          className='mb-3 text-sm font-medium text-leaf underline'>
+          {t('pickExistingPerson')}
+        </button>
+      )}
 
       <div className='space-y-3'>
         <div>

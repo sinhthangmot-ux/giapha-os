@@ -24,6 +24,7 @@ interface BulkAddChildrenSectionProps {
   open: boolean
   onClose: () => void
   onSaved: () => void
+  onPickExisting?: () => void
 }
 
 export default function BulkAddChildrenSection({
@@ -31,7 +32,8 @@ export default function BulkAddChildrenSection({
   spouseOptions,
   open,
   onClose,
-  onSaved
+  onSaved,
+  onPickExisting
 }: BulkAddChildrenSectionProps) {
   const { t } = useI18n()
   const supabase = createClient()
@@ -141,6 +143,7 @@ export default function BulkAddChildrenSection({
         </div>
       )}
       <BulkAddChildrenForm
+        onPickExisting={onPickExisting}
         spouseOptions={spouseOptions}
         bulkChildren={bulkChildren}
         onBulkChildrenChange={setBulkChildren}

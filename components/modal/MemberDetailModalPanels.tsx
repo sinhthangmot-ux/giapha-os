@@ -30,7 +30,7 @@ export function ErrorPanel({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.12 }}
-      className='flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center'>
+      className='flex flex-1 flex-col items-center justify-center gap-4 p-5 text-center'>
       <div className='mb-2 flex h-16 w-16 items-center justify-center rounded-full bg-red-50 text-red-500 shadow-inner'>
         <AlertCircle className='size-8' />
       </div>
@@ -64,8 +64,8 @@ export function EditPanel({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.12 }}
-      className='custom-scrollbar flex-1 overflow-y-auto px-4 pt-16 pb-8 sm:px-8'>
-      <h2 className='mb-6 font-serif text-xl font-semibold text-stone-800'>
+      className='custom-scrollbar flex-1 overflow-y-auto px-4 pt-16 pb-5 sm:px-5'>
+      <h2 className='mb-4 font-serif text-xl font-semibold text-stone-800'>
         {t('editMember')}
       </h2>
       <MemberForm
@@ -96,8 +96,8 @@ export function CreatePanel({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.12 }}
-      className='custom-scrollbar flex-1 overflow-y-auto px-4 pt-16 pb-8 sm:px-8'>
-      <h2 className='mb-6 font-serif text-xl font-semibold text-stone-800'>
+      className='custom-scrollbar flex-1 overflow-y-auto px-4 pt-16 pb-5 sm:px-5'>
+      <h2 className='mb-4 font-serif text-xl font-semibold text-stone-800'>
         {t('newMember')}
       </h2>
       <MemberForm isAdmin={isAdmin} onSuccess={onSuccess} onCancel={onCancel} />
@@ -109,12 +109,14 @@ export function DetailPanel({
   person,
   privateData,
   isAdmin,
-  canEdit
+  canEdit,
+  kinshipTerm
 }: {
   person: Person
   privateData: Record<string, unknown> | null
   isAdmin: boolean
   canEdit: boolean
+  kinshipTerm?: string
 }) {
   return (
     <m.div
@@ -128,6 +130,7 @@ export function DetailPanel({
         privateData={privateData}
         isAdmin={isAdmin}
         canEdit={canEdit}
+        kinshipTerm={kinshipTerm}
       />
     </m.div>
   )

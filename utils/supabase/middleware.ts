@@ -27,6 +27,8 @@ export function resetSchemaCheck() {
   schemaReady = false
 }
 
+const SCHEMA_COOKIE = 'schema_ok'
+
 export async function updateSession(request: NextRequest) {
   const supabaseUrl = readSupabaseUrl()
   const supabaseKey = supabasePublishableKey()
@@ -69,9 +71,12 @@ export async function updateSession(request: NextRequest) {
   // issues with cross-browser cookies across mobile browsers.
   // https://supabase.com/docs/guides/auth/server-side/nextjs
 
+  const t0 = Date.now()
   const {
     data: { user }
   } = await supabase.auth.getUser()
+  const tAuth = Date.now() - t0
+  let tProbe = 0
 
   // Protected routes
   const protectedPaths = ['/dashboard']
@@ -82,11 +87,20 @@ export async function updateSession(request: NextRequest) {
   const isLoginPage = request.nextUrl.pathname.startsWith('/login')
 
   // Check if DB schema is initialized by checking if profiles table exists
-  if ((isProtectedPath || isLoginPage) && !schemaReady) {
+  // The probe costs 200-600 ms, and the in-memory flag is lost whenever the
+  // Worker isolate is replaced, so a cookie remembers a successful probe.
+  let probedNow = false
+  if (
+    (isProtectedPath || isLoginPage) &&
+    !schemaReady &&
+    request.cookies.get(SCHEMA_COOKIE)?.value !== '1'
+  ) {
+    const probeStart = Date.now()
     const { error: profileError } = await supabase
       .from('profiles')
       .select('id')
       .limit(1)
+    tProbe = Date.now() - probeStart
 
     if (
       profileError &&
@@ -97,7 +111,12 @@ export async function updateSession(request: NextRequest) {
       return redirectWithCookies(url, supabaseResponse)
     }
 
-    if (!profileError) schemaReady = true
+    // 42501: a visitor without a session is not allowed to read profiles, which
+    // also means the table exists.
+    if (!profileError || (!user && profileError.code === '42501')) {
+      schemaReady = true
+      probedNow = true
+    }
   }
 
   if (isProtectedPath && !user) {
@@ -125,5 +144,18 @@ export async function updateSession(request: NextRequest) {
     return redirectWithCookies(url, supabaseResponse)
   }
 
+  if (probedNow) {
+    supabaseResponse.cookies.set(SCHEMA_COOKIE, '1', {
+      path: '/',
+      maxAge: 86400,
+      httpOnly: true,
+      sameSite: 'lax'
+    })
+  }
+  supabaseResponse.headers.set(
+    'Server-Timing',
+    `mw-auth;dur=${tAuth}, mw-probe;dur=${tProbe}, mw-total;dur=${Date.now() - t0}`
+  )
+  console.log(`[timing] middleware auth ${tAuth}ms probe ${tProbe}ms`)
   return supabaseResponse
 }

@@ -8,7 +8,7 @@ export default async function NotFound() {
 
   return (
     <main className='flex min-h-screen flex-col items-center justify-center bg-neutral p-4'>
-      <div className='w-full max-w-md rounded-3xl border border-stone-200 bg-white p-8 text-center'>
+      <div className='w-full max-w-md rounded-3xl border border-stone-200 bg-white p-5 text-center'>
         <div className='mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-amber-50 text-amber-600'>
           <FileQuestion className='size-7' />
         </div>
@@ -16,7 +16,7 @@ export default async function NotFound() {
           {t('notFoundTitle')}
         </h1>
         <p className='text-sm text-stone-500'>{t('notFoundDescription')}</p>
-        <div className='mt-6 flex flex-wrap justify-center gap-3'>
+        <div className='mt-4 flex flex-wrap justify-center gap-3'>
           <Link href='/dashboard' className='btn-primary'>
             {t('dashboard')}
           </Link>

@@ -24,10 +24,10 @@ Tài khoản bị khoá không còn ở trạng thái chờ duyệt: đăng nh�
 
 ## Đăng nhập bằng Google và Facebook
 
-Màn hình đăng nhập đã hỗ trợ Google và Facebook thông qua Supabase Auth. Để bật hai nút này:
+Bản Cloudflare này dùng nút Google và Facebook thông qua Supabase Auth. Để bật hai nút này:
 
-1. Vào Supabase Dashboard → **Authentication → Sign In / Providers** và bật Google hoặc Facebook.
-2. Tạo OAuth app tương ứng trên Google Cloud Console/Facebook Developers.
+1. Vào Supabase Dashboard → **Authentication → Sign In / Providers** và bật Google và/hoặc Facebook.
+2. Tạo OAuth app tương ứng trên Google Cloud Console / Facebook Developers.
 3. Trong cấu hình OAuth app, đặt callback URL do Supabase cung cấp, có dạng:
    `https://<project-ref>.supabase.co/auth/v1/callback`
 4. Trong Supabase → **Authentication → URL Configuration**, đặt **Site URL** là `https://<domain-cua-ban>`. Nếu ứng dụng chạy ở domain khác Site URL (bản preview, `localhost`…), thêm domain đó vào **Redirect URLs** dạng:

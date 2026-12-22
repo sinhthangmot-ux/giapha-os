@@ -178,7 +178,7 @@ export default function LineageManager({
   const changedCount = updates?.filter((u) => u.changed).length ?? 0
 
   return (
-    <div className='space-y-6'>
+    <div className='space-y-4'>
       <LineageActionButtons
         computing={computing}
         applying={applying}

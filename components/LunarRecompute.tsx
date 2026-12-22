@@ -173,7 +173,7 @@ export default function LunarRecompute() {
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className='relative z-10 w-full max-w-md rounded-2xl border border-stone-200/60 bg-white p-6'>
+              className='relative z-10 w-full max-w-md rounded-2xl border border-stone-200/60 bg-white p-4'>
               <div className='mb-5 flex items-start gap-4'>
                 <div className='mt-1 shrink-0 rounded-full bg-amber-100/50 p-3 text-amber-600'>
                   <AlertTriangle className='size-6' />
@@ -192,7 +192,7 @@ export default function LunarRecompute() {
                   </p>
                 </div>
               </div>
-              <div className='mt-6 flex justify-end gap-3'>
+              <div className='mt-4 flex justify-end gap-3'>
                 <button
                   onClick={() => setShowConfirm(false)}
                   disabled={isApplying}

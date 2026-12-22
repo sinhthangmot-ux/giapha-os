@@ -16,7 +16,9 @@ import {
 } from '@/utils/personColumns'
 import { fetchAllRowsOrThrow } from '@/utils/supabase/fetchAll'
 import { getProfile, getSupabase } from '@/utils/supabase/queries'
+import { timed } from '@/utils/timing'
 import { pickDefaultRootId } from '@/utils/treeRoot'
+import { windowRootId } from '@/utils/viewerWindow'
 import { parseViewMode } from '@/utils/viewMode'
 
 interface PageProps {
@@ -33,35 +35,40 @@ export default async function FamilyTreePage({ searchParams }: PageProps) {
   const initialView = view === undefined ? undefined : parseViewMode(view)
   const initialShowAvatar = avatar !== 'hide'
 
-  const profile = await getProfile()
-  const canEdit =
-    profile?.is_active === true &&
-    (profile.role === 'admin' || profile.role === 'editor')
-
   // If view is list, we only need persons, not relationships.
   // We fetch persons for all views to pass down as a prop if we want, or let components fetch.
   // Actually, to make transitions fast and avoid duplicate fetching across components,
   // we will fetch data here and pass it down as props.
   const supabase = await getSupabase()
 
-  const [personsRes, relsRes] = await Promise.all([
-    fetchAllRowsOrThrow((from, to) =>
-      supabase
-        .from('persons')
-        .select(PERSON_LIST_COLUMNS)
-        .order('birth_year', { ascending: true, nullsFirst: false })
-        .order('id')
-        .range(from, to)
-    ),
-    fetchAllRowsOrThrow((from, to) =>
-      supabase
-        .from('relationships')
-        .select(RELATIONSHIP_COLUMNS)
-        .order('created_at')
-        .order('id')
-        .range(from, to)
+  // The data queries do not depend on the profile (RLS already limits the
+  // rows), so they run alongside it instead of after it.
+  const [profile, [personsRes, relsRes]] = await Promise.all([
+    getProfile(),
+    timed('members persons+rels', () =>
+      Promise.all([
+        fetchAllRowsOrThrow((from, to) =>
+          supabase
+            .from('persons')
+            .select(PERSON_LIST_COLUMNS)
+            .order('birth_year', { ascending: true, nullsFirst: false })
+            .order('id')
+            .range(from, to)
+        ),
+        fetchAllRowsOrThrow((from, to) =>
+          supabase
+            .from('relationships')
+            .select(RELATIONSHIP_COLUMNS)
+            .order('created_at')
+            .order('id')
+            .range(from, to)
+        )
+      ])
     )
   ])
+  const canEdit =
+    profile?.is_active === true &&
+    (profile.role === 'admin' || profile.role === 'editor')
 
   // PERSON_LIST_COLUMNS leaves out note/created_at; no view reads them.
   const persons = (personsRes.data || []) as Person[]
@@ -73,7 +80,7 @@ export default async function FamilyTreePage({ searchParams }: PageProps) {
   // users sign, the same rule the /api/avatar route applies; the same URLs
   // come back on the next load, so the browser serves the photos from cache.
   const signedAvatarUrls = profile?.is_active
-    ? await signAvatarUrls(supabase, persons)
+    ? await timed('signAvatarUrls', () => signAvatarUrls(supabase, persons))
     : NO_SIGNED_AVATAR_URLS
 
   // Prepare map and roots for tree views
@@ -82,9 +89,12 @@ export default async function FamilyTreePage({ searchParams }: PageProps) {
 
   let finalRootId = rootId
 
-  // If no rootId is provided, open on the earliest ancestor
+  // No root chosen: open so the viewer sees five generations (one above them,
+  // three below); a viewer not linked to a member gets the earliest ancestor.
   if (!finalRootId || !personsMap.has(finalRootId)) {
-    finalRootId = pickDefaultRootId(persons, relationships)
+    finalRootId =
+      windowRootId(profile?.person_id, persons, relationships) ??
+      pickDefaultRootId(persons, relationships)
   }
 
   return (
@@ -99,9 +109,15 @@ export default async function FamilyTreePage({ searchParams }: PageProps) {
             persons={persons}
             relationships={relationships}
             canEdit={canEdit}
+            defaultRootId={finalRootId}
+            viewerPersonId={profile?.person_id ?? null}
           />
 
-          <MemberDetailModal />
+          <MemberDetailModal
+            persons={persons}
+            relationships={relationships}
+            viewerPersonId={profile?.person_id}
+          />
         </MemberListProvider>
       </AvatarUrlProvider>
     </Suspense>

@@ -13,6 +13,10 @@ interface AdminUserRowProps {
   onRoleChange: (userId: string, newRole: UserRole) => void
   onStatusChange: (userId: string, newStatus: boolean) => void
   onDelete: (userId: string) => void
+  linkedPersonId: string | null
+  takenPersonIds: string[]
+  people: { id: string; full_name: string; birth_year: number | null }[]
+  onLink: (userId: string, personId: string | null) => void
 }
 
 const ROLE_BADGE_CLASSES: Record<string, string> = {
@@ -134,13 +138,18 @@ export default function AdminUserRow({
   loadingId,
   onRoleChange,
   onStatusChange,
-  onDelete
+  onDelete,
+  linkedPersonId,
+  takenPersonIds,
+  people,
+  onLink
 }: AdminUserRowProps) {
+  const { t } = useI18n()
   const isSelf = user.id === currentUserId
   return (
     <tr className='transition-colors hover:bg-stone-50/80'>
-      <td className='px-6 py-4 font-medium text-stone-900'>{user.email}</td>
-      <td className='px-6 py-4'>
+      <td className='px-4 py-4 font-medium text-stone-900'>{user.email}</td>
+      <td className='px-4 py-4'>
         {isSelf ? (
           <RoleBadge role={user.role} />
         ) : (
@@ -151,7 +160,7 @@ export default function AdminUserRow({
           />
         )}
       </td>
-      <td className='px-6 py-4'>
+      <td className='px-4 py-4'>
         <StatusToggle
           user={user}
           isSelf={isSelf}
@@ -159,10 +168,29 @@ export default function AdminUserRow({
           onStatusChange={onStatusChange}
         />
       </td>
-      <td className='px-6 py-4 text-stone-500'>
+      <td className='px-4 py-4'>
+        <select
+          aria-label={`${t('adminLinkedMember')} — ${user.email}`}
+          value={linkedPersonId ?? ''}
+          disabled={loadingId === user.id}
+          onChange={(e) => onLink(user.id, e.target.value || null)}
+          className='max-w-56 rounded-md border border-stone-200 bg-stone-50 px-2 py-1 text-sm text-stone-700 outline-none hover:border-stone-300 focus:border-amber-500 focus:ring-amber-500 disabled:opacity-50'>
+          <option value=''>{t('adminNoLinkedMember')}</option>
+          {people.map((p) => (
+            <option
+              key={p.id}
+              value={p.id}
+              disabled={takenPersonIds.includes(p.id)}>
+              {p.full_name}
+              {p.birth_year ? ` (${p.birth_year})` : ''}
+            </option>
+          ))}
+        </select>
+      </td>
+      <td className='px-4 py-4 text-stone-500'>
         {dayjs(user.created_at).format('DD/MM/YYYY')}
       </td>
-      <td className='px-6 py-4 text-right'>
+      <td className='px-4 py-4 text-right'>
         <RowActions
           isSelf={isSelf}
           disabled={loadingId === user.id}

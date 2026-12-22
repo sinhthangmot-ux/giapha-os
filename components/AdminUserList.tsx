@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import {
   adminCreateUser,
+  adminLinkUserToPerson,
   changeUserRole,
   deleteUser,
   toggleUserStatus
@@ -20,17 +21,23 @@ import { AdminUserData, UserRole } from '@/types'
 interface AdminUserListProps {
   initialUsers: AdminUserData[]
   currentUserId: string
+  /** user id -> the member the account is linked to */
+  personLinks: Record<string, string | null>
+  people: { id: string; full_name: string; birth_year: number | null }[]
 }
 
 export default function AdminUserList({
   initialUsers,
-  currentUserId
+  currentUserId,
+  personLinks: initialLinks,
+  people
 }: AdminUserListProps) {
   const { t } = useI18n()
   const isDemo =
     typeof window !== 'undefined' &&
     window.location.hostname === config.demoDomain
   const [users, setUsers] = useState<AdminUserData[]>(initialUsers)
+  const [links, setLinks] = useState(initialLinks)
   const [loadingId, setLoadingId] = useState<string | null>(null)
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [isCreating, setIsCreating] = useState(false)
@@ -77,6 +84,28 @@ export default function AdminUserList({
     } catch (error: unknown) {
       console.error(error)
       showNotification(t('adminUnknownRoleError'), 'error')
+    } finally {
+      setLoadingId(null)
+    }
+  }
+
+  const handleLink = async (userId: string, personId: string | null) => {
+    if (isDemo) {
+      showNotification(t('adminDemoNotice'), 'info')
+      return
+    }
+    try {
+      setLoadingId(userId)
+      const result = await adminLinkUserToPerson(userId, personId)
+      if (result?.error) {
+        showNotification(result.error, 'error')
+        return
+      }
+      setLinks({ ...links, [userId]: personId })
+      showNotification(t('adminMemberLinked'), 'success')
+    } catch (error: unknown) {
+      console.error(error)
+      showNotification(t('profileSaveError'), 'error')
     } finally {
       setLoadingId(null)
     }
@@ -165,7 +194,7 @@ export default function AdminUserList({
   }
 
   return (
-    <div className='relative space-y-6'>
+    <div className='relative space-y-4'>
       <AdminNotificationToast notification={notification} />
 
       <div className='flex justify-end'>
@@ -193,19 +222,22 @@ export default function AdminUserList({
           <table className='w-full text-left text-sm whitespace-nowrap'>
             <thead className='border-b border-stone-200/60 bg-stone-50/50'>
               <tr>
-                <th className='px-6 py-4 text-sm font-medium text-stone-500'>
+                <th className='px-4 py-4 text-sm font-medium text-stone-500'>
                   {t('adminEmail')}
                 </th>
-                <th className='px-6 py-4 text-sm font-medium text-stone-500'>
+                <th className='px-4 py-4 text-sm font-medium text-stone-500'>
                   {t('adminRole')}
                 </th>
-                <th className='px-6 py-4 text-sm font-medium text-stone-500'>
+                <th className='px-4 py-4 text-sm font-medium text-stone-500'>
                   {t('adminStatus')}
                 </th>
-                <th className='px-6 py-4 text-sm font-medium text-stone-500'>
+                <th className='px-4 py-4 text-sm font-medium text-stone-500'>
+                  {t('adminLinkedMember')}
+                </th>
+                <th className='px-4 py-4 text-sm font-medium text-stone-500'>
                   {t('adminCreatedAt')}
                 </th>
-                <th className='px-6 py-4 text-right text-sm font-medium text-stone-500'>
+                <th className='px-4 py-4 text-right text-sm font-medium text-stone-500'>
                   {t('adminActions')}
                 </th>
               </tr>
@@ -219,14 +251,20 @@ export default function AdminUserList({
                   loadingId={loadingId}
                   onRoleChange={handleRoleChange}
                   onStatusChange={handleStatusChange}
+                  linkedPersonId={links[user.id] ?? null}
+                  takenPersonIds={Object.entries(links)
+                    .filter(([id, pid]) => pid && id !== user.id)
+                    .map(([, pid]) => pid as string)}
+                  people={people}
+                  onLink={handleLink}
                   onDelete={handleDelete}
                 />
               ))}
               {users.length === 0 && (
                 <tr>
                   <td
-                    colSpan={4}
-                    className='px-6 py-8 text-center text-stone-500'>
+                    colSpan={6}
+                    className='px-4 py-5 text-center text-stone-500'>
                     {t('adminNoUsers')}
                   </td>
                 </tr>

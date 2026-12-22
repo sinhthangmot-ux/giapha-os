@@ -49,7 +49,7 @@ export function StatusCard({
 export function UnavailablePanel({ status }: { status: MigrationStatus }) {
   const { t } = useI18n()
   return (
-    <section className='rounded-2xl border border-amber-200 bg-amber-50/70 p-5 sm:p-6'>
+    <section className='rounded-2xl border border-amber-200 bg-amber-50/70 p-5 sm:p-4'>
       <div className='flex items-start gap-3'>
         <AlertTriangle className='mt-0.5 size-5 shrink-0 text-amber-700' />
         <div>
@@ -75,7 +75,7 @@ export function UnavailablePanel({ status }: { status: MigrationStatus }) {
 export function SystemUpdatedPanel() {
   const { t } = useI18n()
   return (
-    <section className='rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 sm:p-6'>
+    <section className='rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 sm:p-4'>
       <div className='flex items-start gap-3'>
         <CheckCircle2 className='mt-0.5 size-5 shrink-0 text-emerald-700' />
         <div>
@@ -201,7 +201,7 @@ export function PendingMigrationsPanel({
 }) {
   const { t } = useI18n()
   return (
-    <section className='rounded-2xl border border-stone-200/60 bg-white/70 p-5 backdrop-blur-xl sm:p-6'>
+    <section className='rounded-2xl border border-stone-200/60 bg-white/70 p-5 backdrop-blur-xl sm:p-4'>
       <div className='flex items-start gap-3'>
         <div className='rounded-xl bg-amber-50 p-2.5 text-amber-700'>
           <ArrowUpCircle className='size-5' />

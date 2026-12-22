@@ -6,6 +6,8 @@ export interface Profile {
   id: string
   role: UserRole
   is_active: boolean
+  display_name?: string | null
+  person_id?: string | null
   created_at: string
   updated_at: string
 }

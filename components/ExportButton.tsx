@@ -120,13 +120,27 @@ export default function ExportButton({
       img.src = src
     })
 
+  // PNG keeps the theme on screen; PDF is always printed light.
+  const exportBg = () =>
+    document.documentElement.classList.contains('dark') ? '#17110a' : '#f5f5f4'
+  const withLightTheme = async <T,>(run: () => Promise<T>) => {
+    const root = document.documentElement
+    const wasDark = root.classList.contains('dark')
+    root.classList.remove('dark')
+    try {
+      return await run()
+    } finally {
+      if (wasDark) root.classList.add('dark')
+    }
+  }
+
   const handleExportPng = async (element: HTMLElement) => {
     const { height, width } = getExportSize(element)
     const pixelRatio = getPixelRatio(width, height)
     // Loaded on click so the tree views don't ship the export libraries.
     const { toPng } = await import('html-to-image')
     const url = await toPng(element, {
-      backgroundColor: '#f5f5f4',
+      backgroundColor: exportBg(),
       cacheBust: true,
       filter: keepInExport,
       height,
@@ -153,20 +167,22 @@ export default function ExportButton({
       import('jspdf')
     ])
 
-    const imgData = await toPng(element, {
-      backgroundColor: '#f5f5f4',
-      cacheBust: true,
-      filter: keepInExport,
-      height: cssHeight,
-      pixelRatio,
-      style: {
-        height: `${cssHeight}px`,
-        transform: 'none',
-        transformOrigin: 'top left',
-        width: `${cssWidth}px`
-      },
-      width: cssWidth
-    })
+    const imgData = await withLightTheme(() =>
+      toPng(element, {
+        backgroundColor: '#f5f5f4',
+        cacheBust: true,
+        filter: keepInExport,
+        height: cssHeight,
+        pixelRatio,
+        style: {
+          height: `${cssHeight}px`,
+          transform: 'none',
+          transformOrigin: 'top left',
+          width: `${cssWidth}px`
+        },
+        width: cssWidth
+      })
+    )
 
     // Measure the rasterized image (CSS px * pixelRatio) so the PDF page
     // matches the actual bitmap aspect ratio instead of assuming scroll size.

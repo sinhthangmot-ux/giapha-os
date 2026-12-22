@@ -4,12 +4,12 @@ import config from '@/app/config'
 import type { Locale } from '@/lib/i18n/messages'
 import { APPLE_TOUCH_ICON, MANIFEST_PATH } from '@/lib/manifest'
 
-const OG_IMAGE = {
+const ogImage = (alt: string) => ({
   url: '/og-image.png',
   width: 1200,
   height: 630,
-  alt: config.siteName
-}
+  alt
+})
 
 /**
  * Title, description, canonical URL and Open Graph / Twitter tags of a public
@@ -20,32 +20,35 @@ export function publicPageMetadata({
   title,
   description,
   path,
-  locale
+  locale,
+  siteName = config.siteName
 }: {
   title?: string
   description: string
   path?: string
   locale: Locale
+  /** Saved site name; the env value until an administrator saves one. */
+  siteName?: string
 }): Metadata {
-  const fullTitle = title ? `${title} | ${config.siteName}` : config.siteName
+  const fullTitle = title ? `${title} | ${siteName}` : siteName
   return {
     ...(title ? { title } : {}),
     description,
     ...(path ? { alternates: { canonical: path } } : {}),
     openGraph: {
       type: 'website',
-      siteName: config.siteName,
+      siteName,
       title: fullTitle,
       description,
       ...(path ? { url: path } : {}),
       locale: locale === 'en' ? 'en_US' : 'vi_VN',
-      images: [OG_IMAGE]
+      images: [ogImage(siteName)]
     },
     twitter: {
       card: 'summary_large_image',
       title: fullTitle,
       description,
-      images: [OG_IMAGE.url]
+      images: [ogImage(siteName).url]
     }
   }
 }
@@ -56,17 +59,26 @@ export function publicPageMetadata({
  */
 export function rootMetadata({
   description,
-  locale
+  locale,
+  siteName = config.siteName,
+  shortName = config.shortName
 }: {
   description: string
   locale: Locale
+  siteName?: string
+  shortName?: string
 }): Metadata {
   return {
     metadataBase: new URL(config.siteUrl),
-    applicationName: config.siteName,
-    title: { default: config.siteName, template: `%s | ${config.siteName}` },
+    applicationName: siteName,
+    title: { default: siteName, template: `%s | ${siteName}` },
     manifest: MANIFEST_PATH,
     icons: { apple: APPLE_TOUCH_ICON },
-    ...publicPageMetadata({ description, locale })
+    appleWebApp: {
+      capable: true,
+      title: shortName,
+      statusBarStyle: 'default'
+    },
+    ...publicPageMetadata({ description, locale, siteName })
   }
 }

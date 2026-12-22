@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "giapha-os",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "vars": { "APP_URL": "https://giapha-os.quyvd-cloudflare.workers.dev" },
+  "observability": { "enabled": true },
+  // Run next to Supabase (ap-southeast-2, Sydney): a page makes several sequential database calls.
+  "placement": { "region": "aws:ap-southeast-2" },
+  // Replaces the Vercel cron: keeps Supabase Free from pausing.
+  "triggers": { "crons": ["0 20 * * *"] }
+}

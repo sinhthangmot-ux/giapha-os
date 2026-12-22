@@ -18,7 +18,7 @@ export default function DataCard({
   children
 }: DataCardProps) {
   return (
-    <div className='group relative rounded-2xl border border-stone-200/60 bg-white/80 p-6 transition-shadow'>
+    <div className='group relative rounded-2xl border border-stone-200/60 bg-white/80 p-4 transition-shadow'>
       {/* Background Decor */}
       <div className='pointer-events-none absolute inset-0 overflow-hidden rounded-2xl'>
         <div

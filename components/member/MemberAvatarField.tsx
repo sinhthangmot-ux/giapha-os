@@ -1,12 +1,20 @@
 'use client'
 
 import { AlertCircle, Image as ImageIcon, Loader2, Trash2 } from 'lucide-react'
+import dynamic from 'next/dynamic'
+import { useState } from 'react'
 
 import { useAvatarUrl } from '@/context/AvatarUrlContext'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { Gender } from '@/types'
+import { CropArea, cropToFile } from '@/utils/cropImage'
 import { resizeAvatar } from '@/utils/image'
 import { IMAGE_ACCEPT, readImageType } from '@/utils/imageUpload'
+
+// react-easy-crop is only needed once a photo is picked.
+const AvatarCropDialog = dynamic(
+  () => import('@/components/member/AvatarCropDialog')
+)
 
 interface MemberAvatarFieldProps {
   avatarPreview: string | null
@@ -31,6 +39,36 @@ export default function MemberAvatarField({
 }: MemberAvatarFieldProps) {
   const avatarUrl = useAvatarUrl()
   const { t } = useI18n()
+  // The chosen photo waits here while the user crops it.
+  const [pending, setPending] = useState<{ src: string; name: string } | null>(
+    null
+  )
+
+  const closeCrop = () => {
+    if (pending) URL.revokeObjectURL(pending.src)
+    setPending(null)
+  }
+
+  const handleCrop = async (area: CropArea) => {
+    if (!pending) return
+    const { src, name } = pending
+    setPending(null)
+    onProcessingChange(true)
+    try {
+      const cropped = await cropToFile(src, area, name)
+      const resized = await resizeAvatar(cropped)
+      if (resized.size > 2 * 1024 * 1024) {
+        onError(t('imageTooLarge'))
+        return
+      }
+      onFileSelected(resized)
+    } catch {
+      onError(t('invalidImageType'))
+    } finally {
+      URL.revokeObjectURL(src)
+      onProcessingChange(false)
+    }
+  }
 
   const handleFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
@@ -48,18 +86,18 @@ export default function MemberAvatarField({
       return
     }
     onError('')
-    onProcessingChange(true)
-    const resized = await resizeAvatar(file)
-    onProcessingChange(false)
-    if (resized.size > 2 * 1024 * 1024) {
-      onError(t('imageTooLarge'))
-      return
-    }
-    onFileSelected(resized)
+    setPending({ src: URL.createObjectURL(file), name: file.name })
   }
 
   return (
     <div className='mt-2 md:col-span-2'>
+      {pending && (
+        <AvatarCropDialog
+          src={pending.src}
+          onCancel={closeCrop}
+          onConfirm={handleCrop}
+        />
+      )}
       <label
         htmlFor='member-avatar'
         className='mb-2.5 block text-sm font-medium text-stone-700'>

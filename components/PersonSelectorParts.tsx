@@ -339,7 +339,7 @@ export function SelectorDropdown({
             ))}
           </div>
         ) : (
-          <div className='flex flex-col items-center justify-center gap-2 px-4 py-8 text-center'>
+          <div className='flex flex-col items-center justify-center gap-2 px-4 py-5 text-center'>
             <div className='mb-1 flex size-10 items-center justify-center rounded-full bg-stone-100'>
               <Search className='size-5 text-stone-300' />
             </div>

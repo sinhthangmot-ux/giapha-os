@@ -1,6 +1,11 @@
-import config from '@/app/config'
 import AboutContent from '@/components/AboutContent'
+import { getSiteSettings } from '@/utils/supabase/siteSettings'
 
-export default function AboutPage() {
-  return <AboutContent siteName={config.siteName} />
+export default async function AboutPage() {
+  const { siteName, sitePlace } = await getSiteSettings()
+  return (
+    <AboutContent
+      siteName={sitePlace ? `${siteName} ${sitePlace}` : siteName}
+    />
+  )
 }

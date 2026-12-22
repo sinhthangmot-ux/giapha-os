@@ -97,6 +97,11 @@ export default function RelationshipList({
                           </span>
                         )}
                       </div>
+                      {rel.targetPerson.birth_year ? (
+                        <span className='ml-auto pl-2 text-sm text-stone-500 tabular-nums'>
+                          {rel.targetPerson.birth_year}
+                        </span>
+                      ) : null}
                     </button>
                     {canEdit && rel.direction !== 'child_in_law' && (
                       <button

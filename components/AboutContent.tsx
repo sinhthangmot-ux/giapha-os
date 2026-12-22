@@ -28,13 +28,13 @@ export default function AboutContent({ siteName }: AboutContentProps) {
         {t('back')}
       </Link>
 
-      <div className='relative z-10 mb-10 flex w-full flex-1 flex-col items-center justify-center px-4 py-20'>
+      <div className='relative z-10 mb-6 flex w-full flex-1 flex-col items-center justify-center px-4 py-20'>
         <m.div
           initial={{ opacity: 0, scale: 0.98, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           className='w-full max-w-3xl'>
-          <div className='mt-6 mb-8 rounded-3xl border border-stone-200 bg-white p-8 sm:p-12'>
-            <div className='mb-6 flex items-center gap-3'>
+          <div className='mt-4 mb-5 rounded-3xl border border-stone-200 bg-white p-5 sm:p-8'>
+            <div className='mb-4 flex items-center gap-3'>
               <div className='rounded-2xl bg-amber-100/50 p-3 text-amber-700'>
                 <Info className='size-6' />
               </div>
@@ -42,11 +42,11 @@ export default function AboutContent({ siteName }: AboutContentProps) {
             </div>
 
             <div className='max-w-none'>
-              <p className='mb-8 text-sm leading-relaxed text-stone-600'>
+              <p className='mb-5 text-sm leading-relaxed text-stone-600'>
                 {t('aboutDescription', { siteName })}
               </p>
 
-              <div className='mt-8 mb-4 flex items-center gap-3 border-t border-stone-100 pt-8'>
+              <div className='mt-5 mb-4 flex items-center gap-3 border-t border-stone-100 pt-5'>
                 <div className='rounded-xl bg-rose-50 p-2.5 text-rose-600'>
                   <ShieldAlert className='size-5' />
                 </div>
@@ -55,7 +55,7 @@ export default function AboutContent({ siteName }: AboutContentProps) {
                 </h2>
               </div>
 
-              <div className='rounded-2xl border border-stone-200/60 bg-stone-50 p-6 text-sm leading-relaxed'>
+              <div className='rounded-2xl border border-stone-200/60 bg-stone-50 p-4 text-sm leading-relaxed'>
                 <p className='mb-4 inline-block rounded-lg border border-stone-200 bg-white px-3 py-2 font-medium text-stone-800'>
                   {t('sourceOnly')}
                 </p>
@@ -86,7 +86,7 @@ export default function AboutContent({ siteName }: AboutContentProps) {
                 </ul>
               </div>
 
-              <div className='mt-8 mb-4 flex items-center gap-3 border-t border-stone-100 pt-8'>
+              <div className='mt-5 mb-4 flex items-center gap-3 border-t border-stone-100 pt-5'>
                 <div className='rounded-xl bg-blue-50 p-2.5 text-blue-600'>
                   <Mail className='size-5' />
                 </div>
@@ -95,7 +95,7 @@ export default function AboutContent({ siteName }: AboutContentProps) {
                 </h2>
               </div>
 
-              <p className='mb-8 text-sm leading-relaxed text-stone-600'>
+              <p className='mb-5 text-sm leading-relaxed text-stone-600'>
                 {t('contactText')}
                 {` `}
                 <a

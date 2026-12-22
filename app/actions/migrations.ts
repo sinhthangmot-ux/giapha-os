@@ -1,11 +1,9 @@
 'use server'
 
-import { promises as fs } from 'node:fs'
-import path from 'node:path'
-
 import postgres from 'postgres'
 
 import { getServerTranslations } from '@/lib/i18n/server'
+import { SQL_FILES } from '@/lib/sqlFiles.generated'
 import packageJson from '@/package.json'
 import { databaseUrl as readDatabaseUrl } from '@/utils/supabase/env'
 import { getIsAdmin } from '@/utils/supabase/queries'
@@ -102,24 +100,7 @@ export async function getSourceVersionStatus(): Promise<SourceVersionStatus> {
 // schema.sql first, then every docs/migrations/*.sql in file-name (timestamp)
 // order — the same bundle as /setup, so a new migration needs no list update.
 async function getMigrationDefinitions(): Promise<MigrationDefinition[]> {
-  const schemaPath = path.join(process.cwd(), 'docs', 'schema.sql')
-  const migrationsPath = path.join(process.cwd(), 'docs', 'migrations')
-  const migrationFiles = (await fs.readdir(migrationsPath))
-    .filter((fileName) => fileName.endsWith('.sql'))
-    .sort()
-
-  return Promise.all([
-    fs.readFile(schemaPath, 'utf8').then((sql) => ({
-      id: 'docs/schema.sql',
-      file: 'docs/schema.sql',
-      sql
-    })),
-    ...migrationFiles.map(async (fileName) => ({
-      id: `docs/migrations/${fileName}`,
-      file: `docs/migrations/${fileName}`,
-      sql: await fs.readFile(path.join(migrationsPath, fileName), 'utf8')
-    }))
-  ])
+  return SQL_FILES.map(({ file, sql }) => ({ id: file, file, sql }))
 }
 
 function createDatabaseClient() {

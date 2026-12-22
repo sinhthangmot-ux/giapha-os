@@ -5,24 +5,34 @@ import LanguageSwitcher from '@/components/LanguageSwitcher'
 import { getServerTranslations } from '@/lib/i18n/server'
 import { websiteJsonLd } from '@/lib/jsonLd'
 import { publicPageMetadata } from '@/lib/metadata'
-
-import config from './config'
+import { getSiteIdentity, getSiteSettings } from '@/utils/supabase/siteSettings'
 
 export async function generateMetadata() {
-  const { t, locale } = await getServerTranslations()
+  const [{ t, locale }, { fullName }] = await Promise.all([
+    getServerTranslations(),
+    getSiteIdentity()
+  ])
   return publicPageMetadata({
     description: t('landingDescription'),
     path: '/',
-    locale
+    locale,
+    siteName: fullName
   })
 }
 
 export default async function HomePage() {
-  const { t, locale } = await getServerTranslations()
+  const [{ t, locale }, site] = await Promise.all([
+    getServerTranslations(),
+    getSiteSettings()
+  ])
   return (
     <div className='relative flex min-h-screen flex-col overflow-hidden bg-neutral selection:bg-amber-200 selection:text-amber-900'>
       <JsonLd
-        data={websiteJsonLd({ description: t('landingDescription'), locale })}
+        data={websiteJsonLd({
+          description: t('landingDescription'),
+          locale,
+          siteName: `${site.siteName} ${site.sitePlace}`.trim()
+        })}
       />
       {/* Decorative background grid and blurs */}
       <div className='pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#80808008_1px,transparent_1px),linear-gradient(to_bottom,#80808008_1px,transparent_1px)] bg-size-[24px_24px]'></div>
@@ -37,8 +47,8 @@ export default async function HomePage() {
         <LanguageSwitcher />
       </div>
 
-      <main className='relative z-10 flex w-full flex-1 flex-col items-center justify-center px-4 py-20 md:py-32'>
-        <LandingHero siteName={config.siteName} />
+      <main className='relative z-10 flex w-full flex-1 flex-col items-center justify-center px-4 pt-16 pb-4 md:py-16'>
+        <LandingHero siteName={site.siteName} sitePlace={site.sitePlace} />
       </main>
 
       <Footer className='relative z-10 border-none bg-transparent' />

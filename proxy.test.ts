@@ -21,12 +21,12 @@ afterAll(() => {
 })
 
 describe('proxy locale', () => {
-  test('first visit from an English browser renders and stores English', async () => {
+  test('first visit from an English browser still gets Vietnamese', async () => {
     const req = request({ 'accept-language': 'en-US,en;q=0.9' })
     const res = await proxy(req)
-    expect(req.cookies.get('locale')?.value).toBe('en')
+    expect(req.cookies.get('locale')?.value).toBe('vi')
     const cookie = res.cookies.get('locale')
-    expect(cookie?.value).toBe('en')
+    expect(cookie?.value).toBe('vi')
     expect(cookie?.path).toBe('/')
     expect(cookie?.maxAge).toBe(31536000)
   })

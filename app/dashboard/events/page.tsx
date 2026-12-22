@@ -46,15 +46,15 @@ export default async function EventsPage() {
   return (
     <Suspense fallback={null}>
       <MemberListProvider>
-        <div className='relative flex w-full flex-1 flex-col pb-12'>
-          <div className='relative z-20 mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 lg:px-8'>
+        <div className='relative flex w-full flex-1 flex-col pb-8'>
+          <div className='relative z-20 mx-auto w-full max-w-3xl px-4 py-4 sm:px-4 lg:px-5'>
             <h1 className='title'>{t('eventsTitle')}</h1>
             <p className='mt-1 text-sm text-stone-500'>
               {t('eventsDescription')}
             </p>
           </div>
 
-          <main className='mx-auto w-full max-w-3xl flex-1 px-4 sm:px-6 lg:px-8'>
+          <main className='mx-auto w-full max-w-3xl flex-1 px-4 sm:px-4 lg:px-5'>
             <EventsList
               persons={persons ?? []}
               customEvents={customEvents ?? []}

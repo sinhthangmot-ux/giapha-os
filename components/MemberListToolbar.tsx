@@ -32,7 +32,7 @@ export default function MemberListToolbar({
   const { setShowCreateMember } = useMemberListView()
 
   return (
-    <div className='relative mb-8'>
+    <div className='relative mb-5'>
       <div className='relative z-10 flex w-full flex-col items-start justify-between gap-4 rounded-2xl border border-stone-200/60 bg-white/60 p-4 backdrop-blur-xl transition-colors duration-300 sm:flex-row sm:items-center sm:p-5'>
         <div className='flex w-full flex-1 flex-col gap-4 sm:w-auto sm:flex-row'>
           <div className='group relative max-w-sm flex-1'>
@@ -41,7 +41,7 @@ export default function MemberListToolbar({
               type='search'
               placeholder={t('searchMembers')}
               aria-label={t('searchMembers')}
-              className='w-full rounded-xl border border-stone-200/80 bg-white/90 py-2.5 pr-10 pl-10 text-sm text-stone-900 placeholder-stone-500 transition-colors focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20 focus:outline-none [&::-webkit-search-cancel-button]:appearance-none'
+              className='w-full rounded-xl border border-stone-200/80 bg-white/90 py-2.5 pr-6 pl-6 text-sm text-stone-900 placeholder-stone-500 transition-colors focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20 focus:outline-none [&::-webkit-search-cancel-button]:appearance-none'
               value={searchTerm}
               onChange={(e) => onSearchTermChange(e.target.value)}
               onKeyDown={(e) => {
@@ -65,7 +65,7 @@ export default function MemberListToolbar({
               <Filter className='pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-stone-400' />
               <select
                 aria-label={t('filterLabel')}
-                className='w-full appearance-none rounded-xl border border-stone-200/80 bg-white/90 py-2.5 pr-8 pl-9 text-sm font-medium text-stone-700 transition hover:border-amber-300 focus:border-amber-400 focus:bg-white focus:ring-2 focus:ring-amber-500/20 focus:outline-none sm:w-40'
+                className='w-full appearance-none rounded-xl border border-stone-200/80 bg-white/90 py-2.5 pr-5 pl-9 text-sm font-medium text-stone-700 transition hover:border-amber-300 focus:border-amber-400 focus:bg-white focus:ring-2 focus:ring-amber-500/20 focus:outline-none sm:w-40'
                 value={filterOption}
                 onChange={(e) => onFilterOptionChange(e.target.value)}>
                 <option value='all'>{t('all')}</option>
@@ -108,7 +108,7 @@ export default function MemberListToolbar({
               <ArrowUpDown className='pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-stone-400' />
               <select
                 aria-label={t('sortLabel')}
-                className='w-full appearance-none rounded-xl border border-stone-200/80 bg-white/90 py-2.5 pr-8 pl-9 text-sm font-medium text-stone-700 transition hover:border-amber-300 focus:border-amber-400 focus:bg-white focus:ring-2 focus:ring-amber-500/20 focus:outline-none sm:w-52'
+                className='w-full appearance-none rounded-xl border border-stone-200/80 bg-white/90 py-2.5 pr-5 pl-9 text-sm font-medium text-stone-700 transition hover:border-amber-300 focus:border-amber-400 focus:bg-white focus:ring-2 focus:ring-amber-500/20 focus:outline-none sm:w-52'
                 value={sortOption}
                 onChange={(e) => onSortOptionChange(e.target.value)}>
                 <option value='birth_asc'>{t('birthAsc')}</option>

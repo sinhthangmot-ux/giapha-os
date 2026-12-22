@@ -222,7 +222,7 @@ export default function MemberInfoCards({
   relStats
 }: MemberInfoCardsProps) {
   return (
-    <div className='mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3'>
+    <div className='mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3'>
       <BirthCard person={person} />
       {isDeceased && <DeathCard person={person} />}
       <AgeCard person={person} isDeceased={isDeceased} />

@@ -160,3 +160,68 @@ export async function toggleUserStatus(
   revalidatePath('/dashboard/users')
   return { success: true }
 }
+
+// Sets the signed-in user's display name and the person they are in the tree.
+// The database function also checks the caller, so this is not the only guard.
+export async function updateMyProfile(
+  displayName: string,
+  personId: string | null
+): Promise<UserAdminResult> {
+  const [user, { t }] = await Promise.all([getUser(), getServerTranslations()])
+  if (!user) return { error: t('userAdminAccessDenied') }
+
+  const supabase = await getSupabase()
+  const { error } = await supabase.rpc('set_profile_link', {
+    target_user_id: user.id,
+    new_display_name: displayName,
+    new_person_id: personId
+  })
+
+  if (error) {
+    console.error('Failed to save profile:', error)
+    return {
+      error: t(
+        error.code === '23505' ? 'profilePersonTaken' : 'profileSaveError'
+      )
+    }
+  }
+
+  revalidatePath('/dashboard', 'layout')
+  return { success: true }
+}
+
+// An administrator links (or unlinks) another account to a person in the tree.
+// The display name is kept: set_profile_link writes both fields, so the current
+// one is read first.
+export async function adminLinkUserToPerson(
+  userId: string,
+  personId: string | null
+): Promise<UserAdminResult> {
+  const { isAdmin, t } = await checkAdmin()
+  if (!isAdmin) return { error: t('userAdminAccessDenied') }
+
+  const supabase = await getSupabase()
+  const { data: current } = await supabase
+    .from('profiles')
+    .select('display_name')
+    .eq('id', userId)
+    .single()
+
+  const { error } = await supabase.rpc('set_profile_link', {
+    target_user_id: userId,
+    new_display_name: current?.display_name ?? '',
+    new_person_id: personId
+  })
+
+  if (error) {
+    console.error('Failed to link user to person:', error)
+    return {
+      error: t(
+        error.code === '23505' ? 'profilePersonTaken' : 'profileSaveError'
+      )
+    }
+  }
+
+  revalidatePath('/dashboard/users')
+  return { success: true }
+}

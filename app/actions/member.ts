@@ -8,7 +8,7 @@ import { deleteMember } from '@/utils/deleteMember'
 import {
   applyGenerationUpdates,
   buildDescendantGenerationUpdates,
-  collectDescendants
+  collectDescendantDepths
 } from '@/utils/generationUpdates'
 import { fetchAllRows, fetchInChunks } from '@/utils/supabase/fetchAll'
 import { getProfile, getSupabase, getUser } from '@/utils/supabase/queries'
@@ -126,14 +126,15 @@ export async function updateDescendantGenerationsAction(
   }
 
   // 2. Find all descendants
-  const descendantIds = collectDescendants(relationships, personId)
+  const depths = collectDescendantDepths(relationships, personId)
+  const descendantIds = [...depths.keys()]
   if (descendantIds.length === 0) return { success: true }
 
   // 3. Fetch current generations of descendants
   const { data: persons, error: personsError } = await fetchInChunks<
     string,
     { id: string; generation: number | null }
-  >(descendantIds, (ids) =>
+  >([personId, ...descendantIds], (ids) =>
     supabase.from('persons').select('id, generation').in('id', ids)
   )
 
@@ -145,7 +146,12 @@ export async function updateDescendantGenerationsAction(
   // 4. Save all new generations at once, in one transaction.
   const result = await applyGenerationUpdates(
     supabase,
-    buildDescendantGenerationUpdates(persons, generationDelta)
+    buildDescendantGenerationUpdates(
+      persons.filter((p) => p.id !== personId),
+      generationDelta,
+      persons.find((p) => p.id === personId)?.generation,
+      depths
+    )
   )
 
   if (!result.ok) {

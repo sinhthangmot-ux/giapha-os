@@ -1,11 +1,13 @@
 'use client'
 
-import { ArrowLeftRight, Users } from 'lucide-react'
+import { ArrowLeftRight, QrCode, ScanLine, Users } from 'lucide-react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 
 import KinshipGuideSections from '@/components/kinship/KinshipGuideSections'
+import KinshipPathTree from '@/components/kinship/KinshipPathTree'
 import KinshipPersonSelector from '@/components/kinship/KinshipPersonSelector'
+import { MyQrDialog, ScanQrDialog } from '@/components/kinship/KinshipQrDialogs'
 import KinshipResult from '@/components/kinship/KinshipResult'
 import { PersonNode, RelEdge } from '@/components/kinship/kinshipTypes'
 import { useI18n } from '@/lib/i18n/useI18n'
@@ -14,6 +16,8 @@ import { computeKinship } from '@/utils/kinshipHelpers'
 interface Props {
   persons: PersonNode[]
   relationships: RelEdge[]
+  /** The person this account is linked to (Hồ sơ của tôi), if any. */
+  myPersonId?: string | null
 }
 
 const subscribeToNothing = () => () => {}
@@ -37,7 +41,11 @@ function writeSaved(key: string, value: string | null) {
 }
 
 // ── Main component ────────────────────────────────────────────────────────────
-export default function KinshipFinder({ persons, relationships }: Props) {
+export default function KinshipFinder({
+  persons,
+  relationships,
+  myPersonId = null
+}: Props) {
   const { t } = useI18n()
   const router = useRouter()
   const pathname = usePathname()
@@ -49,7 +57,10 @@ export default function KinshipFinder({ persons, relationships }: Props) {
   // `undefined` = not chosen yet (neither in the URL nor by the user): the
   // saved selection is shown instead.
   const [chosenP1, setP1Id] = useState<string | null | undefined>(
-    () => searchParams.get('p1') ?? undefined
+    // A shared QR link has only p2: the first person is then me
+    () =>
+      searchParams.get('p1') ??
+      (searchParams.get('p2') ? (myPersonId ?? undefined) : undefined)
   )
   const [chosenP2, setP2Id] = useState<string | null | undefined>(
     () => searchParams.get('p2') ?? undefined
@@ -103,14 +114,60 @@ export default function KinshipFinder({ persons, relationships }: Props) {
     return computeKinship(personA, personB, persons, relationships)
   }, [personA, personB, persons, relationships])
 
+  const [qr, setQr] = useState<'mine' | 'scan' | null>(null)
+  const [scanNote, setScanNote] = useState<string | null>(null)
+  const myPerson = persons.find((p) => p.id === myPersonId)
+
+  const onScanned = (id: string) => {
+    setQr(null)
+    if (id === myPersonId) {
+      setScanNote(t('kinshipQrSelf'))
+      return
+    }
+    setScanNote(null)
+    updateUrl(myPersonId ?? p1Id, id)
+  }
+
   const swap = () => {
     updateUrl(p2Id, p1Id)
   }
 
   return (
-    <div className='space-y-6'>
+    <div className='space-y-4'>
+      <div className='flex flex-wrap gap-3'>
+        <button
+          type='button'
+          onClick={() => setQr('mine')}
+          className='btn flex min-h-11 items-center gap-2'>
+          <QrCode className='size-4' aria-hidden='true' />
+          {t('kinshipQrMine')}
+        </button>
+        <button
+          type='button'
+          onClick={() => setQr('scan')}
+          className='btn flex min-h-11 items-center gap-2'>
+          <ScanLine className='size-4' aria-hidden='true' />
+          {t('kinshipQrScan')}
+        </button>
+      </div>
+      {scanNote && (
+        <p role='status' className='text-sm text-amber-700'>
+          {scanNote}
+        </p>
+      )}
+      {qr === 'mine' && (
+        <MyQrDialog
+          personId={myPersonId}
+          name={myPerson?.full_name ?? ''}
+          onClose={() => setQr(null)}
+        />
+      )}
+      {qr === 'scan' && (
+        <ScanQrDialog onScanned={onScanned} onClose={() => setQr(null)} />
+      )}
+
       {/* ── Selector row ── */}
-      <div className='rounded-2xl border border-stone-200/60 bg-white/80 p-4 sm:p-6'>
+      <div className='rounded-2xl border border-stone-200/60 bg-white/80 p-4 sm:p-4'>
         <div className='flex flex-col items-center gap-3 sm:flex-row sm:items-end sm:gap-4'>
           <KinshipPersonSelector
             label={t('memberA')}
@@ -142,7 +199,17 @@ export default function KinshipFinder({ persons, relationships }: Props) {
 
       {/* ── Result ── */}
       {personA && personB ? (
-        <KinshipResult personA={personA} personB={personB} result={result} />
+        <>
+          <KinshipResult personA={personA} personB={personB} result={result} />
+          {result && (
+            <KinshipPathTree
+              personA={personA}
+              personB={personB}
+              persons={persons}
+              relationships={relationships}
+            />
+          )}
+        </>
       ) : (
         <div className='py-16 text-center text-stone-500'>
           <Users className='mx-auto mb-3 size-12 opacity-30' />

@@ -82,9 +82,9 @@ function InLawBadge({ person }: { person: Person }) {
         <span
           className={`inline-flex items-center rounded border px-1.5 py-0.5 text-sm font-medium ${
             person.gender === 'male'
-              ? 'border-sky-200/60 bg-sky-50 text-sky-700'
+              ? 'border-indigo-200/60 bg-indigo-50 text-indigo-700'
               : person.gender === 'female'
-                ? 'border-rose-200/60 bg-rose-50 text-rose-700'
+                ? 'border-pink-200/60 bg-pink-50 text-pink-700'
                 : 'border-stone-200/60 bg-stone-50 text-stone-700'
           }`}>
           {person.gender === 'male'
@@ -317,7 +317,7 @@ export const MindmapNode = memo(
     const hasChildren = children.length > 0
 
     return (
-      <div className={`relative py-1.5 ${level > 0 ? 'pl-6' : 'pl-0'}`}>
+      <div className={`relative py-1.5 ${level > 0 ? 'pl-4' : 'pl-0'}`}>
         {/* Draw the connecting L-shape line from the parent to this node */}
         {level > 0 && <NodeConnectors isLast={isLast} />}
 

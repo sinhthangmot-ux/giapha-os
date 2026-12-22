@@ -197,9 +197,9 @@ export default async function LineageBookPage() {
   }
 
   return (
-    <main className='relative flex w-full flex-1 flex-col overflow-auto bg-stone-50/50 pt-8'>
-      <div className='relative z-10 mx-auto w-full max-w-4xl px-4 pb-8 sm:px-6'>
-        <div className='mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center'>
+    <main className='relative flex w-full flex-1 flex-col overflow-auto bg-stone-50/50 pt-5'>
+      <div className='relative z-10 mx-auto w-full max-w-4xl px-4 pb-5 sm:px-4'>
+        <div className='mb-5 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center'>
           <div>
             <h1 className='title'>{title}</h1>
             <p className='mt-2 max-w-2xl text-sm text-stone-500'>
@@ -212,7 +212,7 @@ export default async function LineageBookPage() {
         {persons.length === 0 ? (
           <p className='text-sm text-stone-500'>{t('lineageBookEmpty')}</p>
         ) : (
-          <div className='rounded-2xl border border-stone-200/60 bg-white/80 p-6'>
+          <div className='rounded-2xl border border-stone-200/60 bg-white/80 p-4'>
             <p className='text-xs text-stone-500'>{printedOn}</p>
             <nav aria-label={t('lineageBookToc')} className='mt-2'>
               <h2 className='text-sm font-semibold text-stone-800'>
@@ -255,7 +255,7 @@ export default async function LineageBookPage() {
           </section>
         )}
 
-        <p className='mt-10 text-sm print:hidden'>
+        <p className='mt-6 text-sm print:hidden'>
           <Link
             href='/dashboard/lineage'
             className='font-medium text-amber-700 hover:underline'>

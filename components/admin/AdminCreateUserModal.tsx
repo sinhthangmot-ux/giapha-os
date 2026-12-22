@@ -28,7 +28,7 @@ export default function AdminCreateUserModal({
       aria-labelledby={titleId}
       className='items-center justify-center bg-stone-900/40 p-4 backdrop-blur-sm transition-opacity duration-300 outline-none open:flex'>
       <div className='w-full max-w-md transform overflow-hidden rounded-2xl border border-stone-200/60 bg-white/95 backdrop-blur-xl transition-colors'>
-        <div className='flex items-center justify-between border-b border-stone-100/80 bg-stone-50/50 px-6 py-5'>
+        <div className='flex items-center justify-between border-b border-stone-100/80 bg-stone-50/50 px-4 py-5'>
           <h3
             id={titleId}
             className='font-serif text-xl font-semibold text-stone-800'>
@@ -53,7 +53,7 @@ export default function AdminCreateUserModal({
           </button>
         </div>
 
-        <form onSubmit={onSubmit} className='p-6'>
+        <form onSubmit={onSubmit} className='p-4'>
           <div className='space-y-4'>
             <div>
               <label
@@ -123,7 +123,7 @@ export default function AdminCreateUserModal({
             </div>
           </div>
 
-          <div className='mt-8 flex justify-end gap-3 pt-2'>
+          <div className='mt-5 flex justify-end gap-3 pt-2'>
             <button type='button' onClick={onClose} className='btn'>
               {t('adminCancel')}
             </button>

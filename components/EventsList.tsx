@@ -193,11 +193,11 @@ export default function EventsList({
       <m.div
         initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
-        className='relative mb-8 flex flex-col justify-between gap-6 overflow-hidden rounded-3xl border border-stone-200/60 bg-white p-6 transition-colors duration-300 hover:border-stone-400 sm:flex-row sm:items-center sm:p-8'>
+        className='relative mb-5 flex flex-col justify-between gap-4 overflow-hidden rounded-3xl border border-stone-200/60 bg-white p-4 transition-colors duration-300 hover:border-stone-400 sm:flex-row sm:items-center sm:p-5'>
         {/* Subtle background flair */}
         <div className='pointer-events-none absolute top-0 right-0 h-64 w-64 translate-x-1/2 -translate-y-1/2 rounded-full bg-amber-50/50 opacity-50 blur-3xl'></div>
 
-        <div className='relative flex items-center gap-4 sm:gap-6'>
+        <div className='relative flex items-center gap-4 sm:gap-4'>
           <div className='flex size-16 shrink-0 items-center justify-center rounded-2xl border border-stone-100 bg-stone-50 text-stone-600'>
             <CalendarDays className='size-8' />
           </div>
