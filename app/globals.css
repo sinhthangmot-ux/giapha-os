@@ -237,17 +237,6 @@ body {
   padding-bottom: env(safe-area-inset-bottom);
 }
 
-/* Họa tiết hồi văn: a red and gold meander strip for headers and footers */
-.motif-band {
-  height: 10px;
-  background-color: var(--color-lacquer);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10' viewBox='0 0 20 10'%3E%3Cpath d='M0 9h6V3h8v4H9V5' fill='none' stroke='%23e6b34a' stroke-width='1.4'/%3E%3Cpath d='M14 9h6' fill='none' stroke='%23e6b34a' stroke-width='1.4'/%3E%3C/svg%3E");
-  background-size: 20px 10px;
-  /* thin leaf-green line under the strip */
-  border-bottom: 3px solid var(--color-leaf);
-  box-sizing: content-box;
-}
-
 /* A gold hairline with a lotus-bud centre, for section breaks */
 .divider-sen {
   display: flex;
