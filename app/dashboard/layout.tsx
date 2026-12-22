@@ -82,7 +82,7 @@ export default async function DashboardLayout({
 
   return (
     <UserProvider user={user} profile={profile}>
-      <div className='flex min-h-screen flex-col bg-neutral font-sans text-primary print:bg-white'>
+      <div className='flex min-h-screen flex-col overflow-x-clip bg-neutral font-sans text-primary print:bg-white'>
         <DashboardHeader />
         {children}
         <Footer
