@@ -6,7 +6,7 @@ const BASE = 'http://giapha.invalid'
 
 /**
  * The page to open after signing in, taken from `?next=` on /login.
- * Only same-site dashboard pages are accepted (path, query and hash kept);
+ * Only same-site dashboard pages (and /reset-password) are accepted (path, query and hash kept);
  * anything else — another site (`//host`, `https://…`, `/\host`), /login
  * itself, an empty value — falls back to /dashboard, so a shared link can
  * never send someone off the site.
@@ -31,7 +31,10 @@ export function safeNextPath(next: string | null | undefined): string {
   }
 
   if (url.origin !== BASE) return DEFAULT_NEXT_PATH
-  if (url.pathname !== '/dashboard' && !url.pathname.startsWith('/dashboard/'))
+  const isDashboard =
+    url.pathname === '/dashboard' || url.pathname.startsWith('/dashboard/')
+  // The password reset page is where a recovery email sends people back.
+  if (!isDashboard && url.pathname !== '/reset-password')
     return DEFAULT_NEXT_PATH
 
   return url.pathname + url.search + url.hash

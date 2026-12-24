@@ -22,7 +22,9 @@ export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
         .maybeSingle(),
       supabase
         .from('site_settings')
-        .select('about_clan, about_history, about_notables')
+        .select(
+          'about_clan, about_history, about_notables, allow_descendant_edit'
+        )
         .maybeSingle()
     ])
     const row = {

@@ -19,6 +19,7 @@ import {
   pinRootNodes,
   shortNodeName
 } from '@/utils/bubbleLayout'
+import { avatarStroke, avatarStrokeWidth } from '@/utils/personStatus'
 
 const showAvatar = true
 
@@ -356,6 +357,15 @@ export function createBubbleTreeRenderer({
                 ? `/avatar/${AVATAR_VERSION}/male.svg`
                 : `/avatar/${AVATAR_VERSION}/female.svg`)
           )
+
+        // Ring around the photo: green while alive, grey once deceased.
+        avatarGroup
+          .append('circle')
+          .attr('r', d.radius - 4)
+          .attr('fill', 'none')
+          .attr('stroke', avatarStroke(person))
+          .attr('stroke-width', avatarStrokeWidth(person))
+          .style('pointer-events', 'none')
       })
     })
   }

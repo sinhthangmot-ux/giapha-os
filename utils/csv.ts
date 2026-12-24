@@ -24,6 +24,7 @@ const PERSON_TYPED_FIELDS = new Set([
   'death_lunar_day',
   'is_deceased',
   'is_in_law',
+  'joined_clan',
   'birth_order',
   'generation'
 ])

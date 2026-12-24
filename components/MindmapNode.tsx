@@ -10,6 +10,7 @@ import { useI18n } from '@/lib/i18n/useI18n'
 import { Person, Relationship } from '@/types'
 import { EXPORT_IGNORE_PROPS } from '@/utils/exportFilter'
 import { lifeYearsLabel } from '@/utils/memberSearch'
+import { avatarRing } from '@/utils/personStatus'
 import { getAvatarBg } from '@/utils/styleHelpers'
 import {
   AdjacencyLists,
@@ -55,7 +56,7 @@ function NodeAvatar({ person }: { person: Person }) {
   return (
     <div className='relative shrink-0'>
       <div
-        className={`flex size-10 items-center justify-center overflow-hidden rounded-full text-sm font-medium text-white shadow-md ring-2 ring-white transition-transform duration-300 group-hover/card:scale-105 ${getAvatarBg(person.gender)}`}>
+        className={`flex size-10 items-center justify-center overflow-hidden rounded-full text-sm font-medium text-white shadow-md ${avatarRing(person)} transition-transform duration-300 group-hover/card:scale-105 ${getAvatarBg(person.gender)}`}>
         {avatarUrl(person.avatar_url) ? (
           <Image
             unoptimized
@@ -181,7 +182,7 @@ function SpouseChips({
             }>
             {ctx.showAvatar && (
               <div
-                className={`flex size-8 items-center justify-center overflow-hidden rounded-full text-sm font-medium text-white shadow-sm ring-2 ring-white transition-transform duration-300 group-hover/spouse:scale-105 ${getAvatarBg(spouseData.person.gender)}`}>
+                className={`flex size-8 items-center justify-center overflow-hidden rounded-full text-sm font-medium text-white shadow-sm ${avatarRing(spouseData.person)} transition-transform duration-300 group-hover/spouse:scale-105 ${getAvatarBg(spouseData.person.gender)}`}>
                 {avatarUrl(spouseData.person.avatar_url) ? (
                   <Image
                     unoptimized

@@ -27,6 +27,8 @@ import { useMemberListView } from '@/context/useMemberListView'
 import { useModalA11y } from '@/hooks/useModalA11y'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { Person } from '@/types'
+import { countDescendants } from '@/utils/descendantCount'
+import { descendantIds } from '@/utils/descendantIds'
 import { createLatestGuard } from '@/utils/latestOnly'
 import { shouldCloseMemberModalOnEscape } from '@/utils/memberModalEscape'
 import { fetchPrivateDetails, mergeFormData } from '@/utils/privateDetails'
@@ -35,6 +37,7 @@ import { viewerKinshipTerm } from '@/utils/viewerKinshipTerm'
 export function ModalHeaderActions({
   isEditing,
   canEdit,
+  canEditInfo = canEdit,
   person,
   onBack,
   onStartEdit,
@@ -42,6 +45,8 @@ export function ModalHeaderActions({
 }: {
   isEditing: boolean
   canEdit: boolean
+  /** May change this person's info (also true for a descendant editor). */
+  canEditInfo?: boolean
   person: Person | null
   onBack: () => void
   onStartEdit: () => void
@@ -68,13 +73,15 @@ export function ModalHeaderActions({
               compact
             />
             {canEdit && (
+              <Link
+                href={`/dashboard/members/${person.id}`}
+                className='btn-amber text-sm'>
+                <ExternalLink className='size-4' />
+                <span className='hidden sm:inline'>{t('view')}</span>
+              </Link>
+            )}
+            {canEditInfo && (
               <>
-                <Link
-                  href={`/dashboard/members/${person.id}`}
-                  className='btn-amber text-sm'>
-                  <ExternalLink className='size-4' />
-                  <span className='hidden sm:inline'>{t('view')}</span>
-                </Link>
                 <button onClick={onStartEdit} className='btn-amber text-sm'>
                   <Edit2 className='size-4' />
                   <span className='hidden sm:inline'>{t('editMember')}</span>
@@ -106,6 +113,7 @@ function ModalBody({
   isAdmin,
   canEdit,
   kinshipTerm,
+  descendantCount,
   onClose,
   onEditSuccess,
   onCreateSuccess,
@@ -122,6 +130,7 @@ function ModalBody({
   isAdmin: boolean
   canEdit: boolean
   kinshipTerm: string
+  descendantCount?: number
   onClose: () => void
   onEditSuccess: (personId: string) => void
   onCreateSuccess: (personId: string) => void
@@ -159,6 +168,7 @@ function ModalBody({
         isAdmin={isAdmin}
         canEdit={canEdit}
         kinshipTerm={kinshipTerm}
+        descendantCount={descendantCount}
       />
     )
   }
@@ -170,11 +180,14 @@ function ModalBody({
 export default function MemberDetailModal({
   persons,
   relationships,
-  viewerPersonId
+  viewerPersonId,
+  allowDescendantEdit = false
 }: {
   persons?: PersonNode[]
   relationships?: RelEdge[]
   viewerPersonId?: string | null
+  /** The admin option: members may edit the info of their descendants. */
+  allowDescendantEdit?: boolean
 }) {
   const { t } = useI18n()
   const {
@@ -206,6 +219,26 @@ export default function MemberDetailModal({
   // View/Edit never act on the previous member while the next one loads
   // (kept while closing so the exit animation still shows it).
   const shownPerson = !memberId || person?.id === memberId ? person : null
+
+  // Only where the whole tree is loaded (the members page); elsewhere the
+  // card falls back to the children and grandchildren it already knows.
+  const descendantCount = useMemo(
+    () =>
+      shownPerson && persons && relationships
+        ? countDescendants(shownPerson.id, persons, relationships)
+        : undefined,
+    [shownPerson, persons, relationships]
+  )
+
+  // The database decides in the end (can_edit_descendant); this only decides
+  // whether to show the button.
+  const canEditInfo =
+    canEdit ||
+    (allowDescendantEdit &&
+      !!viewerPersonId &&
+      !!shownPerson &&
+      !!relationships &&
+      descendantIds(viewerPersonId, relationships).has(shownPerson.id))
 
   const kinshipTerm = useMemo(
     () =>
@@ -378,6 +411,7 @@ export default function MemberDetailModal({
             <ModalHeaderActions
               isEditing={isEditing}
               canEdit={canEdit}
+              canEditInfo={canEditInfo}
               person={shownPerson}
               onBack={() => setIsEditing(false)}
               onStartEdit={() => setIsEditing(true)}
@@ -396,6 +430,7 @@ export default function MemberDetailModal({
               isAdmin={isAdmin}
               canEdit={canEdit}
               kinshipTerm={kinshipTerm}
+              descendantCount={descendantCount}
               onClose={closeModal}
               onEditSuccess={handleEditSuccess}
               onCreateSuccess={handleCreateSuccess}

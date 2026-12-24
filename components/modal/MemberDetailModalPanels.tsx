@@ -110,13 +110,15 @@ export function DetailPanel({
   privateData,
   isAdmin,
   canEdit,
-  kinshipTerm
+  kinshipTerm,
+  descendantCount
 }: {
   person: Person
   privateData: Record<string, unknown> | null
   isAdmin: boolean
   canEdit: boolean
   kinshipTerm?: string
+  descendantCount?: number
 }) {
   return (
     <m.div
@@ -131,6 +133,7 @@ export function DetailPanel({
         isAdmin={isAdmin}
         canEdit={canEdit}
         kinshipTerm={kinshipTerm}
+        descendantCount={descendantCount}
       />
     </m.div>
   )

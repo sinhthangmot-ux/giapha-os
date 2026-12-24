@@ -16,6 +16,7 @@ export interface MemberFormInitialValues {
   isDeceased: boolean
   burialPlace: string
   isInLaw: boolean
+  joinedClan: boolean
   birthOrder: number | ''
   generation: number | ''
   updateDescendantGenerations: boolean
@@ -45,6 +46,7 @@ export function getMemberFormInitialValues(
     isDeceased: initialData?.is_deceased || false,
     burialPlace: initialData?.burial_place ?? '',
     isInLaw: initialData?.is_in_law || false,
+    joinedClan: initialData?.joined_clan || false,
     birthOrder: initialData?.birth_order || '',
     generation: initialData?.generation || '',
     updateDescendantGenerations: true,

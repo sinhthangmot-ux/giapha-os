@@ -16,6 +16,7 @@ import {
 } from '@/utils/personColumns'
 import { fetchAllRowsOrThrow } from '@/utils/supabase/fetchAll'
 import { getProfile, getSupabase } from '@/utils/supabase/queries'
+import { getSiteSettings } from '@/utils/supabase/siteSettings'
 import { pickDefaultRootId } from '@/utils/treeRoot'
 import { windowRootId } from '@/utils/viewerWindow'
 import { parseViewMode } from '@/utils/viewMode'
@@ -42,8 +43,9 @@ export default async function FamilyTreePage({ searchParams }: PageProps) {
 
   // The data queries do not depend on the profile (RLS already limits the
   // rows), so they run alongside it instead of after it.
-  const [profile, [personsRes, relsRes]] = await Promise.all([
+  const [profile, settings, [personsRes, relsRes]] = await Promise.all([
     getProfile(),
+    getSiteSettings(),
     Promise.all([
       fetchAllRowsOrThrow((from, to) =>
         supabase
@@ -114,6 +116,7 @@ export default async function FamilyTreePage({ searchParams }: PageProps) {
             persons={persons}
             relationships={relationships}
             viewerPersonId={profile?.person_id}
+            allowDescendantEdit={settings.allowDescendantEdit}
           />
         </MemberListProvider>
       </AvatarUrlProvider>

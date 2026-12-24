@@ -5,7 +5,7 @@
  * and edit pages still load the whole row.
  */
 export const PERSON_LIST_COLUMNS =
-  'id, full_name, gender, birth_year, birth_month, birth_day, death_year, death_month, death_day, death_lunar_year, death_lunar_month, death_lunar_day, is_deceased, is_in_law, birth_order, generation, other_names, avatar_url, updated_at'
+  'id, full_name, gender, birth_year, birth_month, birth_day, death_year, death_month, death_day, death_lunar_year, death_lunar_month, death_lunar_day, is_deceased, is_in_law, joined_clan, birth_order, generation, other_names, avatar_url, updated_at'
 
 /** Columns of the relationship picker's name list. */
 export const PERSON_PICKER_COLUMNS =

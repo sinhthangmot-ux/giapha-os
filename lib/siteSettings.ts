@@ -7,6 +7,8 @@ export interface SiteSettings {
   aboutClan: string
   aboutHistory: string
   aboutNotables: string
+  /** Members may edit the info of their own descendants (admin option). */
+  allowDescendantEdit: boolean
 }
 
 export interface SiteSettingsRow {
@@ -15,6 +17,7 @@ export interface SiteSettingsRow {
   about_clan?: string | null
   about_history?: string | null
   about_notables?: string | null
+  allow_descendant_edit?: boolean | null
 }
 
 // "Vũ Đại Tộc Làng Phú Mỹ" -> name + place; other names have no place.
@@ -37,7 +40,8 @@ export function resolveSiteSettings(
     sitePlace: name ? (row?.site_place?.trim() ?? '') : d.place,
     aboutClan: row?.about_clan ?? '',
     aboutHistory: row?.about_history ?? '',
-    aboutNotables: row?.about_notables ?? ''
+    aboutNotables: row?.about_notables ?? '',
+    allowDescendantEdit: row?.allow_descendant_edit === true
   }
 }
 
@@ -52,7 +56,8 @@ export function validateSiteSettings(
     sitePlace: input.sitePlace.trim(),
     aboutClan: input.aboutClan.trim(),
     aboutHistory: input.aboutHistory.trim(),
-    aboutNotables: input.aboutNotables.trim()
+    aboutNotables: input.aboutNotables.trim(),
+    allowDescendantEdit: input.allowDescendantEdit === true
   }
   if (!value.siteName) return { error: 'nameRequired' }
   if (

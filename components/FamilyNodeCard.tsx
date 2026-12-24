@@ -3,11 +3,12 @@
 import Image from 'next/image'
 import { memo } from 'react'
 
-import { DeceasedBand, GenerationSeal } from '@/components/CardMarks'
+import { GenerationSeal } from '@/components/CardMarks'
 import { useAvatarUrl } from '@/context/AvatarUrlContext'
 import { useMemberListView } from '@/context/useMemberListView'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { Person } from '@/types'
+import { avatarRing } from '@/utils/personStatus'
 import { InLaw } from '@/utils/styleHelpers'
 
 interface FamilyNodeCardProps {
@@ -48,7 +49,8 @@ function TreeAvatar({ person }: { person: Person }) {
   const url = avatarUrl(person.avatar_url)
   const initial = person.full_name.trim().split(/\s+/).pop()?.[0] ?? '?'
   return (
-    <div className='relative z-10 flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/70 text-sm font-semibold text-stone-800 ring-2 ring-white'>
+    <div
+      className={`relative z-10 flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/70 text-sm font-semibold text-stone-800 ${avatarRing(person)}`}>
       {url ? (
         <Image
           unoptimized
@@ -107,9 +109,6 @@ function FamilyNodeCard({
           generation={person.generation}
           deceased={person.is_deceased}
         />
-      )}
-      {person.is_deceased && person.generation == null && !person.is_in_law && (
-        <DeceasedBand />
       )}
 
       {showAvatar && <TreeAvatar person={person} />}

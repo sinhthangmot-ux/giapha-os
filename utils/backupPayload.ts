@@ -29,6 +29,7 @@ export interface PersonExport {
   death_lunar_day: number | null
   is_deceased: boolean
   is_in_law: boolean
+  joined_clan?: boolean
   birth_order: number | null
   generation: number | null
   other_names: string | null
@@ -446,6 +447,7 @@ export function sanitizePerson(p: PersonExport): SanitizedPerson {
     death_lunar_day: p.death_lunar_day ?? null,
     is_deceased: p.is_deceased ?? false,
     is_in_law: p.is_in_law ?? false,
+    ...(p.joined_clan ? { joined_clan: true } : {}),
     birth_order: p.birth_order ?? null,
     generation: p.generation ?? null,
     other_names: p.other_names ?? null,

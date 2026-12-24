@@ -16,6 +16,7 @@ import { FemaleIcon, MaleIcon } from '@/components/GenderIcons'
 import { useAvatarUrl } from '@/context/AvatarUrlContext'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { Person } from '@/types'
+import { avatarRing } from '@/utils/personStatus'
 import { isImeComposing, pickerKeyNavigation } from '@/utils/pickerNavigation'
 import { getAvatarBg } from '@/utils/styleHelpers'
 
@@ -40,7 +41,7 @@ export function PersonAvatarBadge({
   return (
     <div className='relative shrink-0'>
       <div
-        className={`flex size-8 items-center justify-center overflow-hidden rounded-full text-sm font-medium shadow-xs ring-1 ring-white ${bgClassName}`}>
+        className={`flex size-8 items-center justify-center overflow-hidden rounded-full text-sm font-medium shadow-xs ${avatarRing(person)} ${bgClassName}`}>
         {url ? (
           <Image
             unoptimized

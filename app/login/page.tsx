@@ -99,6 +99,23 @@ export default function LoginPage() {
   const notifyIfPending = () =>
     notifyAdminIfAccountPending().catch((err: unknown) => console.error(err))
 
+  // Sends the recovery email. The answer is the same whether or not the
+  // address has an account, so the form cannot be used to look addresses up.
+  const handleForgotPassword = async () => {
+    setError(null)
+    setSuccessMessage(null)
+    if (!email) {
+      setError(t('forgotPasswordNeedEmail'))
+      return
+    }
+    setLoading(true)
+    await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent('/reset-password')}`
+    })
+    setLoading(false)
+    setSuccessMessage(t('forgotPasswordSent'))
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
@@ -252,6 +269,18 @@ export default function LoginPage() {
                 value={password}
                 onChange={setPassword}
               />
+
+              {isLogin && (
+                <div className='-mt-2 text-right'>
+                  <button
+                    type='button'
+                    onClick={handleForgotPassword}
+                    disabled={loading}
+                    className='text-sm font-medium text-amber-700 hover:underline disabled:opacity-50'>
+                    {t('forgotPassword')}
+                  </button>
+                </div>
+              )}
 
               <AnimatePresence>
                 {!isLogin && (

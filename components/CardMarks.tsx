@@ -18,22 +18,3 @@ export function GenerationSeal({
     </span>
   )
 }
-
-// A grey diagonal band across the top left corner marks someone who has died;
-// it sits above the avatar.
-export function DeceasedBand() {
-  return (
-    <span
-      aria-hidden='true'
-      className='pointer-events-none absolute top-0 left-0 z-40 size-9 overflow-hidden rounded-tl-[inherit]'>
-      <span
-        className='absolute h-3 w-14 bg-gray-500/90'
-        style={{
-          left: 12,
-          top: 12,
-          transform: 'translate(-50%, -50%) rotate(-45deg)'
-        }}
-      />
-    </span>
-  )
-}

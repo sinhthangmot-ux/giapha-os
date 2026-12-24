@@ -3,7 +3,7 @@
 import { Minus, Plus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
-import { DeceasedBand, GenerationSeal } from '@/components/CardMarks'
+import { GenerationSeal } from '@/components/CardMarks'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { Person } from '@/types'
 import { EXPORT_IGNORE_PROPS } from '@/utils/exportFilter'
@@ -134,7 +134,7 @@ export default function MindMapCanvas({
     })
 
   return (
-    <div className='relative w-full'>
+    <div className='relative w-max min-w-full'>
       <div
         className='relative'
         style={{ width: width * scale, height: height * scale }}>
@@ -195,9 +195,6 @@ export default function MindMapCanvas({
                       deceased={person.is_deceased}
                     />
                   )}
-                  {person.is_deceased && person.generation == null && (
-                    <DeceasedBand />
-                  )}
                   <span
                     className='truncate text-sm leading-tight font-semibold'
                     style={{ color: '#292524' }}>
@@ -248,55 +245,61 @@ export default function MindMapCanvas({
         </div>
       </div>
 
+      {/* Anchored to the right edge of the visible area, so panning the map
+          does not carry the legend over the zoom buttons. */}
       <div
         {...EXPORT_IGNORE_PROPS}
-        className='sticky bottom-4 left-4 z-20 mt-2 inline-flex overflow-hidden rounded-full border border-stone-200 bg-white/90 shadow-sm backdrop-blur'>
-        <button
-          type='button'
-          aria-label={t('zoomOut')}
-          title={t('zoomOut')}
-          onClick={() => setScale((s) => Math.max(0.5, +(s - 0.15).toFixed(2)))}
-          className='flex size-10 items-center justify-center text-stone-600 hover:bg-stone-100'>
-          <Minus className='size-4' />
-        </button>
-        <button
-          type='button'
-          aria-label={t('zoomIn')}
-          title={t('zoomIn')}
-          onClick={() => setScale((s) => Math.min(1.6, +(s + 0.15).toFixed(2)))}
-          className='flex size-10 items-center justify-center border-l border-stone-200 text-stone-600 hover:bg-stone-100'>
-          <Plus className='size-4' />
-        </button>
-      </div>
-      <div
-        {...EXPORT_IGNORE_PROPS}
-        className='sticky bottom-4 left-4 z-20 mt-2 ml-2 inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-full border border-stone-200 bg-white/90 px-3 py-2 text-xs text-stone-600 shadow-sm backdrop-blur'>
-        {[
-          [
-            pastelOfPerson({ gender: 'male', is_in_law: false }).edge,
-            t('male')
-          ],
-          [
-            pastelOfPerson({ gender: 'female', is_in_law: false }).edge,
-            t('female')
-          ],
-          [
-            pastelOfPerson({ gender: 'female', is_in_law: true }).edge,
-            t('inLawDau')
-          ],
-          [
-            pastelOfPerson({ gender: 'male', is_in_law: true }).edge,
-            t('inLawRe')
-          ]
-        ].map(([color, label]) => (
-          <span key={label} className='inline-flex items-center gap-1'>
-            <span
-              className='size-2.5 rounded-full'
-              style={{ background: color }}
-            />
-            {label}
-          </span>
-        ))}
+        className='sticky right-4 bottom-4 z-20 mt-2 ml-auto flex w-fit flex-wrap items-center justify-end gap-2'>
+        <div className='inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-full border border-stone-200 bg-white/90 px-3 py-2 text-xs text-stone-600 shadow-sm backdrop-blur'>
+          {[
+            [
+              pastelOfPerson({ gender: 'male', is_in_law: false }).edge,
+              t('male')
+            ],
+            [
+              pastelOfPerson({ gender: 'female', is_in_law: false }).edge,
+              t('female')
+            ],
+            [
+              pastelOfPerson({ gender: 'female', is_in_law: true }).edge,
+              t('inLawDau')
+            ],
+            [
+              pastelOfPerson({ gender: 'male', is_in_law: true }).edge,
+              t('inLawRe')
+            ]
+          ].map(([color, label]) => (
+            <span key={label} className='inline-flex items-center gap-1'>
+              <span
+                className='size-2.5 rounded-full'
+                style={{ background: color }}
+              />
+              {label}
+            </span>
+          ))}
+        </div>
+        <div className='inline-flex overflow-hidden rounded-full border border-stone-200 bg-white/90 shadow-sm backdrop-blur'>
+          <button
+            type='button'
+            aria-label={t('zoomOut')}
+            title={t('zoomOut')}
+            onClick={() =>
+              setScale((s) => Math.max(0.5, +(s - 0.15).toFixed(2)))
+            }
+            className='flex size-10 items-center justify-center text-stone-600 hover:bg-stone-100'>
+            <Minus className='size-4' />
+          </button>
+          <button
+            type='button'
+            aria-label={t('zoomIn')}
+            title={t('zoomIn')}
+            onClick={() =>
+              setScale((s) => Math.min(1.6, +(s + 0.15).toFixed(2)))
+            }
+            className='flex size-10 items-center justify-center border-l border-stone-200 text-stone-600 hover:bg-stone-100'>
+            <Plus className='size-4' />
+          </button>
+        </div>
       </div>
     </div>
   )

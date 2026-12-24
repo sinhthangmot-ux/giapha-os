@@ -3,6 +3,12 @@ import { describe, expect, test } from 'bun:test'
 import { nextParamFor, oauthRedirectTo, safeNextPath } from './safeNextPath'
 
 describe('safeNextPath', () => {
+  test('lets the password recovery email return to /reset-password only', () => {
+    expect(safeNextPath('/reset-password')).toBe('/reset-password')
+    expect(safeNextPath('/reset-password/../login')).toBe('/dashboard')
+    expect(safeNextPath('/reset-passwordx')).toBe('/dashboard')
+  })
+
   test('keeps dashboard pages with their query and hash', () => {
     expect(safeNextPath('/dashboard')).toBe('/dashboard')
     expect(safeNextPath('/dashboard/members/abc-123')).toBe(

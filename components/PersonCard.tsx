@@ -3,12 +3,12 @@
 import Image from 'next/image'
 import { memo } from 'react'
 
-import { DeceasedBand } from '@/components/CardMarks'
 import { useAvatarUrl } from '@/context/AvatarUrlContext'
 import { useMemberListView } from '@/context/useMemberListView'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { Person } from '@/types'
 import { lifeYearsLabel } from '@/utils/memberSearch'
+import { avatarRing } from '@/utils/personStatus'
 import { getAvatarBg, inLawOf } from '@/utils/styleHelpers'
 
 import { FemaleIcon, MaleIcon } from './GenderIcons'
@@ -40,7 +40,7 @@ function PersonAvatar({ person }: { person: Person }) {
   return (
     <div className='relative shrink-0'>
       <div
-        className={`flex size-9 items-center justify-center overflow-hidden rounded-full text-sm font-semibold text-white shadow ring-2 ring-white ${getAvatarBg(person.gender, inLaw)}`}>
+        className={`flex size-9 items-center justify-center overflow-hidden rounded-full text-sm font-semibold text-white shadow ${avatarRing(person)} ${getAvatarBg(person.gender, inLaw)}`}>
         {avatarUrl(person.avatar_url) ? (
           <Image
             unoptimized
@@ -139,7 +139,6 @@ function PersonCard({ person }: PersonCardProps) {
       type='button'
       onClick={() => setMemberModalId(person.id)}
       className={`group relative block w-full rounded-xl border px-2.5 py-1.5 text-left transition duration-300 hover:-translate-y-0.5 hover:shadow-soft-hover ${tintOf(person)} ${isDeceased ? 'opacity-85' : ''}`}>
-      {isDeceased && <DeceasedBand />}
       <div className='flex items-center gap-2'>
         <PersonAvatar person={person} />
         <div className='min-w-0 flex-1'>
