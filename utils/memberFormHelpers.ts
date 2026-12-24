@@ -346,6 +346,8 @@ export interface MemberFormFields {
   isInLaw: boolean
   /** Has joined the clan (vào họ), for the xuất đinh and contribution counts. */
   joinedClan: boolean
+  /** yyyy-mm-dd, only meaningful while `joinedClan` is set. */
+  joinedClanDate?: string
   birthOrder: number | ''
   generation: number | ''
   otherNames: string
@@ -398,7 +400,12 @@ export function buildPersonData(
       ? { burial_place: burialPlace }
       : {}),
     ...(fields.joinedClan || hadJoinedClan
-      ? { joined_clan: fields.joinedClan }
+      ? {
+          joined_clan: fields.joinedClan,
+          joined_clan_date: fields.joinedClan
+            ? fields.joinedClanDate || null
+            : null
+        }
       : {})
   }
 }

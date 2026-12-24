@@ -200,6 +200,7 @@ describe('admin user row', () => {
             currentUserId='u1'
             loadingId={null}
             onRoleChange={noop}
+            onElderChange={noop}
             onStatusChange={noop}
             onDelete={noop}
             linkedPersonId={null}

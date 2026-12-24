@@ -11,6 +11,8 @@ interface UserState {
   profile: Profile | null
   isAdmin: boolean
   isEditor: boolean
+  /** Admin or elder: may manage who joined the clan, duties and offerings. */
+  canManageClan: boolean
   supabase: SupabaseClient
 }
 
@@ -30,9 +32,11 @@ export function UserProvider({
   const isAdmin = isActive && profile?.role === 'admin'
   const isEditor = isActive && (profile?.role === 'editor' || isAdmin)
 
+  const canManageClan = isAdmin || (isActive && profile?.is_elder === true)
+
   const value = useMemo(
-    () => ({ user, profile, isAdmin, isEditor, supabase }),
-    [user, profile, isAdmin, isEditor, supabase]
+    () => ({ user, profile, isAdmin, isEditor, canManageClan, supabase }),
+    [user, profile, isAdmin, isEditor, canManageClan, supabase]
   )
 
   return <UserContext.Provider value={value}>{children}</UserContext.Provider>

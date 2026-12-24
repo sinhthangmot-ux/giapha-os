@@ -409,6 +409,18 @@ describe('buildPersonData', () => {
     burialPlace: ''
   }
 
+  test('joined date is stored only while joined, and cleared when not', () => {
+    const joined = { ...fields, joinedClan: true, joinedClanDate: '2026-12-20' }
+    expect(buildPersonData(joined, null)).toMatchObject({
+      joined_clan: true,
+      joined_clan_date: '2026-12-20'
+    })
+    expect(
+      buildPersonData({ ...joined, joinedClan: false }, null, false, true)
+    ).toMatchObject({ joined_clan: false, joined_clan_date: null })
+    expect(buildPersonData(fields, null)).not.toHaveProperty('joined_clan_date')
+  })
+
   test('turns empty fields into null', () => {
     const data = buildPersonData(fields, null)
     expect(data.birth_month).toBeNull()

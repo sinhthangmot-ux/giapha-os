@@ -11,6 +11,7 @@ import EventModalFooter from '@/components/modal/EventModalFooter'
 import EventNameField from '@/components/modal/EventNameField'
 import EventRecurrenceField from '@/components/modal/EventRecurrenceField'
 import EventTextFields from '@/components/modal/EventTextFields'
+import { useUser } from '@/components/UserProvider'
 import { useModalA11y } from '@/hooks/useModalA11y'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { resolveLunarEventDate } from '@/utils/customEventLunar'
@@ -55,6 +56,11 @@ export default function CustomEventModal({
   const [recurrence, setRecurrence] = useState<CustomEventRecurrence>(
     toRecurrence(eventToEdit?.recurrence)
   )
+  const [portions, setPortions] = useState(eventToEdit?.portions ?? 0)
+  const [hasOfferings, setHasOfferings] = useState(
+    Boolean(eventToEdit?.has_offerings)
+  )
+  const { canManageClan } = useUser()
 
   // Lunar date mode
   const [dateMode, setDateMode] = useState<'solar' | 'lunar'>('solar')
@@ -89,6 +95,8 @@ export default function CustomEventModal({
       location,
       content,
       recurrence,
+      portions,
+      hasOfferings,
       dateMode,
       lunarDay,
       lunarMonth,
@@ -113,12 +121,16 @@ export default function CustomEventModal({
         setLocation(eventToEdit.location || '')
         setContent(eventToEdit.content || '')
         setRecurrence(toRecurrence(eventToEdit.recurrence))
+        setPortions(eventToEdit.portions ?? 0)
+        setHasOfferings(Boolean(eventToEdit.has_offerings))
       } else {
         setName('')
         setEventDate(defaultEventDate())
         setLocation('')
         setContent('')
         setRecurrence('none')
+        setPortions(0)
+        setHasOfferings(false)
       }
       setError(null)
       setAskDiscard(false)
@@ -158,6 +170,12 @@ export default function CustomEventModal({
         // column (migration not run yet) still saves one-off events.
         ...(recurrence !== 'none' || eventToEdit?.recurrence != null
           ? { recurrence }
+          : {}),
+        // Only an elder or admin sets these, and only when used, so a database
+        // without the columns still saves ordinary events.
+        ...(canManageClan &&
+        (portions > 0 || hasOfferings || eventToEdit?.portions != null)
+          ? { portions, has_offerings: hasOfferings }
           : {})
       }
 
@@ -296,6 +314,42 @@ export default function CustomEventModal({
                     recurrence={recurrence}
                     onRecurrenceChange={setRecurrence}
                   />
+
+                  {canManageClan && (
+                    <div className='space-y-3 rounded-xl border border-amber-200 bg-amber-50/50 p-3'>
+                      <label className='block'>
+                        <span className='mb-1 block text-sm font-medium text-stone-700'>
+                          {t('eventPortions')}
+                        </span>
+                        <input
+                          type='number'
+                          min={0}
+                          inputMode='numeric'
+                          className='w-32 rounded-xl border border-stone-200 bg-white px-3 py-2 text-base'
+                          value={portions}
+                          onChange={(e) =>
+                            setPortions(
+                              Math.max(0, Number(e.target.value) || 0)
+                            )
+                          }
+                        />
+                        <span className='mt-1 block text-xs text-stone-500'>
+                          {t('eventPortionsHint')}
+                        </span>
+                      </label>
+                      <label className='flex items-center gap-3'>
+                        <input
+                          type='checkbox'
+                          className='size-5'
+                          checked={hasOfferings}
+                          onChange={(e) => setHasOfferings(e.target.checked)}
+                        />
+                        <span className='text-sm font-medium text-stone-700'>
+                          {t('eventHasOfferings')}
+                        </span>
+                      </label>
+                    </div>
+                  )}
 
                   <EventTextFields
                     location={location}

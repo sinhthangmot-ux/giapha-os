@@ -30,6 +30,8 @@ export interface CustomEventPayload {
   location: string | null
   content: string | null
   recurrence?: CustomEventRecurrence
+  portions?: number
+  has_offerings?: boolean
 }
 
 /**

@@ -10,6 +10,7 @@ import {
   MapPin,
   Star
 } from 'lucide-react'
+import Link from 'next/link'
 
 import { useMemberListView } from '@/context/useMemberListView'
 import { useI18n } from '@/lib/i18n/useI18n'
@@ -187,6 +188,14 @@ export default function EventCard({
               <MapPin className='size-3.5 shrink-0' />
               <span className='truncate'>{event.location}</span>
             </p>
+          )}
+          {isCustom && event.ritual && event.personId && (
+            <Link
+              href={`/dashboard/events/${event.personId}`}
+              onClick={(e) => e.stopPropagation()}
+              className='mt-1 inline-flex w-fit items-center rounded-lg bg-amber-100 px-2.5 py-1 text-sm font-medium text-amber-800 hover:bg-amber-200'>
+              {t('ritualLink')}
+            </Link>
           )}
           {event.content && (
             <p className='mt-0.5 flex items-start gap-1.5 text-sm leading-snug text-stone-500 sm:text-sm'>

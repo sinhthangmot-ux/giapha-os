@@ -28,6 +28,8 @@ export interface FamilyEvent {
   isDeceased: boolean
   /** Optional location for the event */
   location?: string | null
+  /** Custom event with a duty list or offerings: links to its ceremony page. */
+  ritual?: boolean
   /** Optional content/description for the event */
   content?: string | null
   /** How a custom event repeats (custom events only; missing = once). */
@@ -69,6 +71,9 @@ export interface CustomEventRecord {
   created_by: string | null
   /** Missing on databases without the recurrence column (= 'none'). */
   recurrence?: CustomEventRecurrence | null
+  /** Xôi hộc portions needed (0 = no duty list); missing before the migration. */
+  portions?: number | null
+  has_offerings?: boolean | null
 }
 
 /**
@@ -309,7 +314,8 @@ export function computeEvents(
       isDeceased: false,
       location: ce.location,
       content: ce.content,
-      recurrence
+      recurrence,
+      ritual: (ce.portions ?? 0) > 0 || Boolean(ce.has_offerings)
     }
     // The lunar day and month (and leap flag) of the first occurrence.
     const lunar = recurrence === 'yearly_lunar' ? solarToLunar(y, m, d) : null
