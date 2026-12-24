@@ -11,6 +11,7 @@ interface AdminUserRowProps {
   currentUserId: string
   loadingId: string | null
   onRoleChange: (userId: string, newRole: UserRole) => void
+  onElderChange: (userId: string, flag: boolean) => void
   onStatusChange: (userId: string, newStatus: boolean) => void
   onDelete: (userId: string) => void
   linkedPersonId: string | null
@@ -137,6 +138,7 @@ export default function AdminUserRow({
   currentUserId,
   loadingId,
   onRoleChange,
+  onElderChange,
   onStatusChange,
   onDelete,
   linkedPersonId,
@@ -159,6 +161,15 @@ export default function AdminUserRow({
             onRoleChange={onRoleChange}
           />
         )}
+        <label className='mt-2 flex items-center gap-2 text-sm text-stone-600'>
+          <input
+            type='checkbox'
+            checked={Boolean(user.is_elder)}
+            disabled={loadingId === user.id}
+            onChange={(e) => onElderChange(user.id, e.target.checked)}
+          />
+          {t('elderRole')}
+        </label>
       </td>
       <td className='px-4 py-4'>
         <StatusToggle

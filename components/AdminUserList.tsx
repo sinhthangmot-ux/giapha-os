@@ -7,6 +7,7 @@ import {
   adminLinkUserToPerson,
   changeUserRole,
   deleteUser,
+  setUserElder,
   toggleUserStatus
 } from '@/app/actions/user'
 import config from '@/app/config'
@@ -79,6 +80,30 @@ export default function AdminUserList({
 
       setUsers(
         users.map((u) => (u.id === userId ? { ...u, role: newRole } : u))
+      )
+      showNotification(t('adminRoleUpdated'), 'success')
+    } catch (error: unknown) {
+      console.error(error)
+      showNotification(t('adminUnknownRoleError'), 'error')
+    } finally {
+      setLoadingId(null)
+    }
+  }
+
+  const handleElderChange = async (userId: string, flag: boolean) => {
+    if (isDemo) {
+      showNotification(t('adminDemoNotice'), 'info')
+      return
+    }
+    try {
+      setLoadingId(userId)
+      const result = await setUserElder(userId, flag)
+      if (result?.error) {
+        showNotification(result.error, 'error')
+        return
+      }
+      setUsers(
+        users.map((u) => (u.id === userId ? { ...u, is_elder: flag } : u))
       )
       showNotification(t('adminRoleUpdated'), 'success')
     } catch (error: unknown) {
@@ -250,6 +275,7 @@ export default function AdminUserList({
                   currentUserId={currentUserId}
                   loadingId={loadingId}
                   onRoleChange={handleRoleChange}
+                  onElderChange={handleElderChange}
                   onStatusChange={handleStatusChange}
                   linkedPersonId={links[user.id] ?? null}
                   takenPersonIds={Object.entries(links)

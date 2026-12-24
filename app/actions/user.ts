@@ -81,6 +81,26 @@ export async function changeUserRole(
   return { success: true }
 }
 
+export async function setUserElder(
+  userId: string,
+  flag: boolean
+): Promise<UserAdminResult> {
+  const { isAdmin, t } = await checkAdmin()
+  if (!isAdmin) return { error: t('userAdminAccessDenied') }
+
+  const supabase = await getSupabase()
+  const { error } = await supabase.rpc('set_user_elder', {
+    target_user_id: userId,
+    flag
+  })
+  if (error) {
+    return failure(t, 'role', error, 'Failed to change elder flag:')
+  }
+
+  revalidatePath('/dashboard/users')
+  return { success: true }
+}
+
 export async function deleteUser(userId: string): Promise<UserAdminResult> {
   const { isAdmin, t } = await checkAdmin()
   if (!isAdmin) return { error: t('userAdminAccessDenied') }

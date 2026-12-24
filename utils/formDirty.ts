@@ -12,6 +12,8 @@ export interface CustomEventFormValues {
   location: string
   content: string
   recurrence: CustomEventRecurrence
+  portions?: number
+  hasOfferings?: boolean
   dateMode: 'solar' | 'lunar'
   lunarDay: number | ''
   lunarMonth: number | ''
@@ -38,7 +40,9 @@ export function isCustomEventFormDirty(
     values.name !== base.name ||
     values.location !== base.location ||
     values.content !== base.content ||
-    values.recurrence !== base.recurrence
+    values.recurrence !== base.recurrence ||
+    (values.portions ?? 0) !== (eventToEdit?.portions ?? 0) ||
+    (values.hasOfferings ?? false) !== Boolean(eventToEdit?.has_offerings)
   ) {
     return true
   }

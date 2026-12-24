@@ -4,6 +4,7 @@ import { AnimatePresence, m } from 'framer-motion'
 import { Settings2 } from 'lucide-react'
 
 import { inputClasses } from '@/components/member/memberFormStyles'
+import { useUser } from '@/components/UserProvider'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { Gender } from '@/types'
 import { MAX_NAME, MAX_NOTE } from '@/utils/limits'
@@ -19,6 +20,8 @@ interface MemberGeneralFieldsProps {
   onIsInLawChange: (value: boolean) => void
   joinedClan: boolean
   onJoinedClanChange: (value: boolean) => void
+  joinedClanDate: string
+  onJoinedClanDateChange: (value: string) => void
   birthOrder: number | ''
   onBirthOrderChange: (value: number | '') => void
   generation: number | ''
@@ -62,6 +65,8 @@ export default function MemberGeneralFields({
   onIsInLawChange,
   joinedClan,
   onJoinedClanChange,
+  joinedClanDate,
+  onJoinedClanDateChange,
   birthOrder,
   onBirthOrderChange,
   generation,
@@ -79,6 +84,7 @@ export default function MemberGeneralFields({
   onNoteChange
 }: MemberGeneralFieldsProps) {
   const { t } = useI18n()
+  const { canManageClan } = useUser()
   return (
     <>
       <div className='md:col-span-1'>
@@ -155,12 +161,20 @@ export default function MemberGeneralFields({
             {t('inLaw')}
           </span>
         </label>
-        <label className='group flex items-center gap-3'>
+        <label
+          className='group flex items-center gap-3'
+          title={canManageClan ? undefined : t('joinedClanOnlyElder')}>
           <div className='relative flex items-center'>
             <input
               type='checkbox'
               checked={joinedClan}
-              onChange={(e) => onJoinedClanChange(e.target.checked)}
+              disabled={!canManageClan}
+              onChange={(e) => {
+                onJoinedClanChange(e.target.checked)
+                if (e.target.checked && !joinedClanDate) {
+                  onJoinedClanDateChange(new Date().toISOString().slice(0, 10))
+                }
+              }}
               className='peer sr-only'
             />
             <div className='flex size-5 items-center justify-center rounded border-2 border-stone-300 transition-colors peer-checked:border-amber-500 peer-checked:bg-amber-500'>
@@ -171,6 +185,18 @@ export default function MemberGeneralFields({
             {t('joinedClan')}
           </span>
         </label>
+        {joinedClan && (
+          <label className='flex items-center gap-2 text-sm text-stone-700'>
+            {t('joinedClanDate')}
+            <input
+              type='date'
+              value={joinedClanDate}
+              disabled={!canManageClan}
+              onChange={(e) => onJoinedClanDateChange(e.target.value)}
+              className='rounded-md border border-stone-200 px-2 py-1'
+            />
+          </label>
+        )}
       </div>
 
       <div>

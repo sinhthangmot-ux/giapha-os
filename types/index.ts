@@ -8,6 +8,8 @@ export interface Profile {
   is_active: boolean
   display_name?: string | null
   person_id?: string | null
+  /** Elder (bô lão): confirms joined members, assigns duties, records offerings. */
+  is_elder?: boolean | null
   created_at: string
   updated_at: string
 }
@@ -16,6 +18,8 @@ export interface AdminUserData {
   id: string
   email: string
   role: UserRole
+  /** Elder (bô lão); read from profiles, not from get_admin_users. */
+  is_elder?: boolean
   is_active: boolean
   created_at: string
 }
@@ -50,6 +54,8 @@ export interface Person {
   is_in_law: boolean
   /** Has joined the clan (vào họ); null on a database not upgraded yet. */
   joined_clan?: boolean | null
+  /** yyyy-mm-dd the man was confirmed as joined. */
+  joined_clan_date?: string | null
   birth_order: number | null
   generation: number | null
   other_names: string | null

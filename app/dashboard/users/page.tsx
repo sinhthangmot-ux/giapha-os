@@ -36,11 +36,11 @@ export default async function AdminUsersPage() {
     console.error('Error fetching users:', error)
   }
 
-  const typedUsers = (users ?? []) as AdminUserData[]
+  const rawUsers = (users ?? []) as AdminUserData[]
 
   // Which member each account is linked to, and the members to choose from.
   const [{ data: links }, people] = await Promise.all([
-    supabase.from('profiles').select('id, person_id'),
+    supabase.from('profiles').select('id, person_id, is_elder'),
     fetchAllRowsOrThrow((from, to) =>
       supabase
         .from('persons')
@@ -52,6 +52,10 @@ export default async function AdminUsersPage() {
   ])
   const personLinks: Record<string, string | null> = {}
   for (const l of links ?? []) personLinks[l.id] = l.person_id ?? null
+  const elders = new Set(
+    (links ?? []).filter((l) => l.is_elder).map((l) => l.id)
+  )
+  const typedUsers = rawUsers.map((u) => ({ ...u, is_elder: elders.has(u.id) }))
 
   return (
     <main className='relative flex w-full flex-1 flex-col overflow-auto bg-stone-50/50 pt-5'>
