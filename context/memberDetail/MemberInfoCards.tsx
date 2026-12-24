@@ -24,6 +24,7 @@ interface MemberInfoCardsProps {
   person: Person
   isDeceased: boolean
   relStats: RelationshipStats | null
+  descendantCount?: number
 }
 
 function BirthCard({ person }: { person: Person }) {
@@ -66,7 +67,7 @@ function BirthCard({ person }: { person: Person }) {
             )}
         </div>
       </div>
-      <div className='space-y-1.5 border-l-2 border-stone-100 pl-4'>
+      <div className='space-y-1 border-l-2 border-stone-100 pl-4'>
         <p className='text-sm font-medium text-stone-800 sm:text-sm'>
           {formatDisplayDate(
             person.birth_year,
@@ -104,7 +105,7 @@ function DeathCard({ person }: { person: Person }) {
         <span className='size-2 rounded-full bg-stone-400 shadow-[0_0_8px_rgba(156,163,175,0.5)]'></span>
         <h3 className='text-base font-semibold text-stone-400'>{t('death')}</h3>
       </div>
-      <div className='space-y-1.5 border-l-2 border-stone-100 pl-4'>
+      <div className='space-y-1 border-l-2 border-stone-100 pl-4'>
         <p className='text-sm font-medium text-stone-800 sm:text-sm'>
           {person.death_day || person.death_month || person.death_year
             ? formatDisplayDate(
@@ -219,10 +220,11 @@ function AgeCard({
 export default function MemberInfoCards({
   person,
   isDeceased,
-  relStats
+  relStats,
+  descendantCount
 }: MemberInfoCardsProps) {
   return (
-    <div className='mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3'>
+    <div className='mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3 md:grid-cols-3'>
       <BirthCard person={person} />
       {isDeceased && <DeathCard person={person} />}
       <AgeCard person={person} isDeceased={isDeceased} />
@@ -235,7 +237,10 @@ export default function MemberInfoCards({
           relStats.daughterInLaw > 0 ||
           relStats.paternalGrandchildren > 0 ||
           relStats.maternalGrandchildren > 0) && (
-          <MemberDescendantsCard relStats={relStats} />
+          <MemberDescendantsCard
+            relStats={relStats}
+            descendantCount={descendantCount}
+          />
         )}
     </div>
   )

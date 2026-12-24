@@ -18,7 +18,8 @@ export default function SiteSettingsForm({
   )
   const [pending, startTransition] = useTransition()
 
-  const set = (key: keyof SiteSettings) => (value: string) =>
+  type TextKey = Exclude<keyof SiteSettings, 'allowDescendantEdit'>
+  const set = (key: TextKey) => (value: string) =>
     setValues((v) => ({ ...v, [key]: value }))
 
   const submit = (e: React.FormEvent) => {
@@ -34,7 +35,7 @@ export default function SiteSettingsForm({
   }
 
   const field = (
-    key: keyof SiteSettings,
+    key: TextKey,
     label: string,
     max: number,
     multiline: boolean
@@ -69,6 +70,22 @@ export default function SiteSettingsForm({
       {field('aboutClan', t('clanIntro'), TEXT_MAX, true)}
       {field('aboutHistory', t('clanHistory'), TEXT_MAX, true)}
       {field('aboutNotables', t('clanNotables'), TEXT_MAX, true)}
+      <label className='flex items-start gap-3'>
+        <input
+          type='checkbox'
+          className='mt-1 size-5'
+          checked={values.allowDescendantEdit}
+          onChange={(e) =>
+            setValues((v) => ({ ...v, allowDescendantEdit: e.target.checked }))
+          }
+        />
+        <span className='text-sm font-medium text-stone-700'>
+          {t('allowDescendantEdit')}
+          <span className='block font-normal text-stone-500'>
+            {t('allowDescendantEditHint')}
+          </span>
+        </span>
+      </label>
       <div className='flex items-center gap-3'>
         <button type='submit' disabled={pending} className='btn-primary'>
           {t('save')}

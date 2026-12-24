@@ -145,7 +145,7 @@ export default function HeaderMenu() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.95 }}
             transition={{ duration: 0.15, ease: 'easeOut' }}
-            className='absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-3xl border border-border bg-surface py-2'>
+            className='absolute right-0 z-50 mt-2 max-h-[calc(100dvh-5rem)] w-56 overflow-y-auto overscroll-contain rounded-3xl border border-border bg-surface py-2'>
             <div className='border-b border-stone-100 bg-stone-50/50 px-4 py-3'>
               <p className='mb-0.5 text-sm font-medium text-stone-500'>
                 {t('account')}

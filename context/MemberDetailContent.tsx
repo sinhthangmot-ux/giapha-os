@@ -27,6 +27,8 @@ interface MemberDetailContentProps {
   canEdit?: boolean
   /** What the viewer calls this person; shown beside the avatar. */
   kinshipTerm?: string
+  /** Descendants by the profile's counting rule; absent when the tree is not loaded. */
+  descendantCount?: number
 }
 
 export default function MemberDetailContent({
@@ -34,7 +36,8 @@ export default function MemberDetailContent({
   privateData,
   isAdmin,
   canEdit = false,
-  kinshipTerm
+  kinshipTerm,
+  descendantCount
 }: MemberDetailContentProps) {
   const { t } = useI18n()
   const [relStats, setRelStats] = useState<RelationshipStats | null>(null)
@@ -69,7 +72,7 @@ export default function MemberDetailContent({
       {/* Header / Cover */}
       <MemberDetailCover person={person} />
 
-      <div className='relative z-10 px-4 pt-16 pb-5 sm:px-5 sm:pt-20'>
+      <div className='relative z-10 px-4 pt-14 pb-3 sm:px-5 sm:pt-[4.5rem]'>
         {kinshipTerm && (
           <div className='absolute top-1 right-4 left-32 flex max-w-[calc(100%-9rem)] flex-col items-start sm:top-2 sm:left-44'>
             <span
@@ -96,15 +99,16 @@ export default function MemberDetailContent({
           person={person}
           isDeceased={isDeceased}
           relStats={relStats}
+          descendantCount={descendantCount}
         />
 
-        <div className='mt-5 grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-3'>
+        <div className='mt-3 grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-3'>
           {/* Main Info */}
-          <div className='space-y-5 lg:col-span-2'>
+          <div className='space-y-3 lg:col-span-2'>
             <MemberNotesSection note={note} />
 
             <m.section variants={itemVariants}>
-              <h2 className='mb-4 flex items-center gap-2 text-base font-semibold text-stone-800 sm:text-lg'>
+              <h2 className='mb-2 flex items-center gap-2 text-base font-semibold text-stone-800 sm:text-lg'>
                 <Users className='size-5 text-amber-600' />
                 {t('family')}
               </h2>
@@ -120,7 +124,7 @@ export default function MemberDetailContent({
           </div>
 
           {/* Sidebar / Private Info */}
-          <div className='space-y-4'>
+          <div className='space-y-3'>
             <MemberPrivateInfo isAdmin={isAdmin} fullPerson={fullPerson} />
           </div>
         </div>

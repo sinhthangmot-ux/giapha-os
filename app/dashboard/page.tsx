@@ -154,13 +154,13 @@ export default async function DashboardLaunchpad() {
   return (
     <main className='mx-auto flex w-full max-w-7xl flex-1 flex-col p-4 sm:p-5'>
       {/* ── Today's Date & Upcoming Events ─────────────────── */}
-      <section className='group relative mb-6 block overflow-hidden rounded-3xl border border-stone-200/60 bg-white transition-colors duration-300 focus-within:border-stone-400 hover:border-stone-400'>
+      <section className='group relative mb-3 block overflow-hidden rounded-3xl border border-stone-200/60 bg-white transition-colors duration-300 focus-within:border-stone-400 hover:border-stone-400'>
         {/* Subtle background flair */}
         <div className='pointer-events-none absolute top-0 right-0 h-64 w-64 translate-x-1/2 -translate-y-1/2 rounded-full bg-amber-50/50 opacity-50 blur-3xl'></div>
 
-        <div className='relative flex flex-col items-center gap-4 p-4 sm:gap-5 sm:p-5 md:flex-row'>
+        <div className='relative flex flex-col items-center gap-3 p-3 sm:gap-4 sm:p-4 md:flex-row'>
           {/* Date section */}
-          <div className='flex w-full flex-col items-center gap-4 border-stone-100 text-center md:w-[35%] md:items-start md:border-r md:pr-5 md:text-left'>
+          <div className='flex w-full flex-col items-center gap-2.5 border-stone-100 text-center md:w-[35%] md:items-start md:border-r md:pr-4 md:text-left'>
             <div className='flex size-16 shrink-0 items-center justify-center rounded-2xl border border-stone-100 bg-stone-50 text-stone-600 transition-colors duration-300 group-hover:border-stone-200'>
               <CalendarDays className='size-7' />
             </div>
@@ -185,7 +185,7 @@ export default async function DashboardLaunchpad() {
           {/* Events summary */}
           <div className='w-full flex-1 md:w-[65%]'>
             {upcomingEvents.length > 0 ? (
-              <div className='space-y-4'>
+              <div className='space-y-2.5'>
                 <Link
                   href='/dashboard/events'
                   className='flex items-center justify-between after:absolute after:inset-0 after:rounded-3xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-amber-500'>
@@ -201,7 +201,7 @@ export default async function DashboardLaunchpad() {
                     className='size-5 text-stone-300 transition duration-300 group-hover:text-stone-500'
                   />
                 </Link>
-                <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
+                <div className='grid grid-cols-1 gap-2 sm:grid-cols-2'>
                   {upcomingEvents.slice(0, 4).map((evt) => {
                     const cfg = eventTypeConfig[evt.type]
                     const Icon = cfg.icon
@@ -209,7 +209,7 @@ export default async function DashboardLaunchpad() {
                       <Link
                         key={`${evt.type}-${evt.personId}-${evt.nextOccurrence.getTime()}`}
                         href={eventHref(evt)}
-                        className='relative z-10 flex items-center gap-3.5 rounded-2xl border border-transparent bg-stone-50/50 p-3 transition-colors duration-300 hover:border-stone-100 hover:bg-stone-50 focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:outline-none'>
+                        className='relative z-10 flex items-center gap-3 rounded-2xl border border-transparent bg-stone-50/50 p-2.5 transition-colors duration-300 hover:border-stone-100 hover:bg-stone-50 focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:outline-none'>
                         <div
                           className={`size-10 rounded-xl ${cfg.bg} flex shrink-0 items-center justify-center border border-white`}>
                           <Icon className={`size-4 ${cfg.color}`} />
@@ -242,7 +242,7 @@ export default async function DashboardLaunchpad() {
                 )}
               </div>
             ) : (
-              <div className='flex h-full flex-col items-center justify-center gap-3 py-4 opacity-80'>
+              <div className='flex h-full flex-col items-center justify-center gap-2 py-2 opacity-80'>
                 <div className='rounded-2xl border border-stone-100 bg-stone-50 p-4 text-stone-400 transition-colors duration-300 group-hover:text-stone-500'>
                   <CalendarDays className='size-6' />
                 </div>
@@ -262,7 +262,7 @@ export default async function DashboardLaunchpad() {
       </section>
 
       {/* ── Feature Grid ──────────────────────────────────── */}
-      <div className='space-y-6'>
+      <div className='space-y-3'>
         <section>
           <div className={FEATURE_GRID}>
             {publicFeatures.map((feat) => (
@@ -273,7 +273,7 @@ export default async function DashboardLaunchpad() {
 
         {isAdmin && (
           <section>
-            <h3 className='mb-4 font-serif text-xl font-semibold text-stone-800'>
+            <h3 className='mb-2 font-serif text-xl font-semibold text-stone-800'>
               {t('adminSection')}
             </h3>
             <div className={FEATURE_GRID}>
@@ -295,7 +295,7 @@ interface Feature {
   href: string
 }
 
-const FEATURE_GRID = 'grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'
+const FEATURE_GRID = 'grid grid-cols-1 gap-2.5 md:grid-cols-2 lg:grid-cols-3'
 
 // One accent (amber) for every feature: the title and the icon tell them
 // apart, not a colour each.
@@ -304,7 +304,7 @@ function FeatureCard({ feature }: { feature: Feature }) {
   return (
     <Link
       href={feature.href}
-      className='group flex items-center gap-4 rounded-2xl border border-border bg-white p-4 transition-colors duration-200 hover:border-amber-300'>
+      className='group flex items-center gap-3 rounded-2xl border border-border bg-white p-3 transition-colors duration-200 hover:border-amber-300'>
       <span className='flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700'>
         <Icon className='size-5' aria-hidden='true' />
       </span>

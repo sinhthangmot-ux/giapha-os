@@ -6,6 +6,7 @@ import DefaultAvatar from '@/components/DefaultAvatar'
 import { EnrichedRelationship } from '@/components/relationship/relationshipTypes'
 import { useAvatarUrl } from '@/context/AvatarUrlContext'
 import { useI18n } from '@/lib/i18n/useI18n'
+import { avatarRing } from '@/utils/personStatus'
 import { sortRelationshipGroup } from '@/utils/relationshipOrder'
 import { getAvatarBg } from '@/utils/styleHelpers'
 
@@ -65,7 +66,7 @@ export default function RelationshipList({
                       onClick={() => onPersonClick(rel.targetPerson.id)}
                       className='-mx-2.5 flex flex-1 items-center gap-3 rounded-xl p-2.5 text-left transition-colors duration-200 hover:bg-stone-100'>
                       <div
-                        className={`flex size-8 items-center justify-center overflow-hidden rounded-full text-sm text-white ${getAvatarBg(rel.targetPerson.gender)}`}>
+                        className={`flex size-8 items-center justify-center overflow-hidden rounded-full text-sm text-white ${avatarRing(rel.targetPerson)} ${getAvatarBg(rel.targetPerson.gender)}`}>
                         {avatarUrl(rel.targetPerson.avatar_url) ? (
                           <Image
                             unoptimized

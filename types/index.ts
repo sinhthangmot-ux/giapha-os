@@ -48,6 +48,8 @@ export interface Person {
   // New fields
   is_deceased: boolean
   is_in_law: boolean
+  /** Has joined the clan (vào họ); null on a database not upgraded yet. */
+  joined_clan?: boolean | null
   birth_order: number | null
   generation: number | null
   other_names: string | null

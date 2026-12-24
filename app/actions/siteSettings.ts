@@ -35,6 +35,7 @@ export async function saveSiteSettings(
     about_clan: v.aboutClan || null,
     about_history: v.aboutHistory || null,
     about_notables: v.aboutNotables || null,
+    allow_descendant_edit: v.allowDescendantEdit,
     updated_at: new Date().toISOString()
   })
   if (error) {

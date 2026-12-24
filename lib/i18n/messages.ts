@@ -1336,6 +1336,22 @@ export const messages = {
     family: 'Gia đình',
     youCallThem: 'Bạn gọi là',
     honorificTitle: 'Danh xưng trên bài vị và trong văn khấn',
+    forgotPassword: 'Quên mật khẩu?',
+    forgotPasswordNeedEmail: 'Nhập email của bạn rồi bấm Quên mật khẩu.',
+    forgotPasswordSent:
+      'Nếu email này có tài khoản, chúng tôi đã gửi liên kết đặt lại mật khẩu. Hãy kiểm tra hộp thư.',
+    resetPasswordTitle: 'Đặt mật khẩu mới',
+    resetPasswordSave: 'Lưu mật khẩu mới',
+    resetPasswordLinkInvalid:
+      'Liên kết đã hết hạn hoặc đã được dùng. Hãy yêu cầu liên kết mới ở trang đăng nhập.',
+    resetPasswordBack: 'Về trang đăng nhập',
+    newPassword: 'Mật khẩu mới',
+    joinedClan: 'Đã vào họ',
+    joinedClanStat: 'Đã vào họ',
+    allowDescendantEdit:
+      'Cho phép chỉnh sửa thông tin thành viên là con cháu của người dùng',
+    allowDescendantEditHint:
+      'Thành viên đã gán vào cây chỉ sửa được thông tin cá nhân của con cháu mình, không thêm hay xóa quan hệ.',
     contactInfo: 'Thông tin liên hệ',
     phoneNumber: 'Số điện thoại',
     currentResidence: 'Nơi ở hiện tại',
@@ -2838,6 +2854,22 @@ export const messages = {
     family: 'Family',
     youCallThem: 'You call them',
     honorificTitle: 'Title on the altar tablet and in prayers',
+    forgotPassword: 'Forgot password?',
+    forgotPasswordNeedEmail: 'Enter your email, then choose Forgot password.',
+    forgotPasswordSent:
+      'If this email has an account, we sent a link to reset the password. Check your inbox.',
+    resetPasswordTitle: 'Set a new password',
+    resetPasswordSave: 'Save new password',
+    resetPasswordLinkInvalid:
+      'The link has expired or was already used. Request a new one on the login page.',
+    resetPasswordBack: 'Back to login',
+    newPassword: 'New password',
+    joinedClan: 'Has joined the clan',
+    joinedClanStat: 'Joined the clan',
+    allowDescendantEdit:
+      'Let users edit the info of members who are their descendants',
+    allowDescendantEditHint:
+      'Members linked to the tree can edit the personal info of their own descendants, but not add or remove relationships.',
     contactInfo: 'Contact information',
     phoneNumber: 'Phone number',
     currentResidence: 'Current residence',

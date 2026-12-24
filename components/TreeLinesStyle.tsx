@@ -7,7 +7,7 @@ export default function TreeLinesStyle() {
       dangerouslySetInnerHTML={{
         __html: `
         .css-tree ul {
-          padding-top: 30px;
+          padding-top: var(--tree-gap, 30px);
           position: relative;
           display: flex;
           justify-content: center;
@@ -19,7 +19,7 @@ export default function TreeLinesStyle() {
           float: left; text-align: center;
           list-style-type: none;
           position: relative;
-          padding: 30px 5px 0 5px;
+          padding: var(--tree-gap, 30px) 5px 0 5px;
         }
 
         /* Connecting lines */
@@ -27,7 +27,7 @@ export default function TreeLinesStyle() {
           content: '';
           position: absolute; top: 0; right: 50%;
           border-top: 2px solid #d6d3d1;
-          width: 50%; height: 30px;
+          width: 50%; height: var(--tree-gap, 30px);
         }
         .css-tree li::after {
           right: auto; left: 50%;
@@ -45,7 +45,7 @@ export default function TreeLinesStyle() {
           left: 50%;
           border-left: 2px solid #d6d3d1;
           width: 0;
-          height: 30px;
+          height: var(--tree-gap, 30px);
         }
 
         /* Remove top connector from first child */
@@ -75,8 +75,13 @@ export default function TreeLinesStyle() {
           content: '';
           position: absolute; top: 0; left: 50%;
           border-left: 2px solid #d6d3d1;
-          width: 0; height: 30px;
+          width: 0; height: var(--tree-gap, 30px);
         }
+
+        /* The first two levels below the root sit closer together */
+        .css-tree > ul > li > ul,
+        .css-tree > ul > li > ul > li > ul { --tree-gap: 18px; }
+        .css-tree > ul > li > ul > li > ul > li > ul { --tree-gap: 30px; }
       `
       }}
     />

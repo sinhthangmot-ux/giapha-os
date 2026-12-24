@@ -344,6 +344,8 @@ export interface MemberFormFields {
   deathLunarDay: number | ''
   isDeceased: boolean
   isInLaw: boolean
+  /** Has joined the clan (vào họ), for the xuất đinh and contribution counts. */
+  joinedClan: boolean
   birthOrder: number | ''
   generation: number | ''
   otherNames: string
@@ -361,13 +363,15 @@ const toNumberOrNull = (v: number | '') => (v === '' ? null : Number(v))
 
 /**
  * The persons row of the member form. `burial_place` is only sent when there
- * is one to store or `hadBurialPlace` (the stored one is cleared): a database
+ * is one to store or `hadBurialPlace` (the stored one is cleared), and
+ * `joined_clan` only when it is set or `hadJoinedClan`: a database
  * not upgraded yet has no such column and refuses an unknown key.
  */
 export function buildPersonData(
   fields: MemberFormFields,
   url: string | null,
-  hadBurialPlace = false
+  hadBurialPlace = false,
+  hadJoinedClan = false
 ) {
   const d = fields.isDeceased
   const burialPlace = d ? fields.burialPlace.trim() || null : null
@@ -392,6 +396,9 @@ export function buildPersonData(
     note: fields.note.trim() ? fields.note : null,
     ...(burialPlace !== null || hadBurialPlace
       ? { burial_place: burialPlace }
+      : {}),
+    ...(fields.joinedClan || hadJoinedClan
+      ? { joined_clan: fields.joinedClan }
       : {})
   }
 }

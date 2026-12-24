@@ -12,7 +12,8 @@ const empty = {
   sitePlace: '',
   aboutClan: '',
   aboutHistory: '',
-  aboutNotables: ''
+  aboutNotables: '',
+  allowDescendantEdit: false
 }
 
 describe('siteSettings', () => {
@@ -45,6 +46,14 @@ describe('siteSettings', () => {
       sitePlace: '',
       aboutClan: 'x'
     })
+  })
+
+  test('the descendant edit option is on only when saved as true', () => {
+    expect(resolveSiteSettings(null, DEFAULT).allowDescendantEdit).toBe(false)
+    expect(
+      resolveSiteSettings({ allow_descendant_edit: true }, DEFAULT)
+        .allowDescendantEdit
+    ).toBe(true)
   })
 
   test('validates and trims', () => {

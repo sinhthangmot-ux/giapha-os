@@ -11,9 +11,11 @@ import {
 import { useI18n } from '@/lib/i18n/useI18n'
 
 export default function MemberDescendantsCard({
-  relStats
+  relStats,
+  descendantCount
 }: {
   relStats: RelationshipStats
+  descendantCount?: number
 }) {
   const { t } = useI18n()
   return (
@@ -23,7 +25,12 @@ export default function MemberDescendantsCard({
       <div className='mb-3 flex items-center gap-2'>
         <span className='size-2 rounded-full bg-blue-400 shadow-[0_0_8px_rgba(96,165,250,0.5)]'></span>
         <h3 className='text-base font-semibold text-stone-400'>
-          {t('descendants')}
+          {t('descendants')} (
+          {descendantCount ??
+            relStats.biologicalChildren +
+              relStats.paternalGrandchildren +
+              relStats.maternalGrandchildren}
+          )
         </h3>
       </div>
       <div className='grid grid-cols-1 gap-3 sm:grid-cols-3'>

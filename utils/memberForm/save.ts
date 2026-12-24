@@ -101,7 +101,8 @@ export async function saveMember(
         buildPersonData(
           fullFields,
           currentAvatarUrl || null,
-          Boolean(initialData?.burial_place)
+          Boolean(initialData?.burial_place),
+          Boolean(initialData?.joined_clan)
         )
       )
       .select()
@@ -121,7 +122,8 @@ export async function saveMember(
         buildPersonData(
           fullFields,
           currentAvatarUrl || null,
-          Boolean(initialData?.burial_place)
+          Boolean(initialData?.burial_place),
+          Boolean(initialData?.joined_clan)
         )
       )
       .eq('id', currentPersonId)

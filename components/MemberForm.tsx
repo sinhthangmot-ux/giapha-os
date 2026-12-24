@@ -97,6 +97,7 @@ export default function MemberForm({
   const [isDeceased, setIsDeceased] = useState<boolean>(init.isDeceased)
   const [burialPlace, setBurialPlace] = useState(init.burialPlace)
   const [isInLaw, setIsInLaw] = useState<boolean>(init.isInLaw)
+  const [joinedClan, setJoinedClan] = useState<boolean>(init.joinedClan)
 
   const [birthOrder, setBirthOrder] = useState<number | ''>(init.birthOrder)
   const [generation, setGeneration] = useState<number | ''>(init.generation)
@@ -156,6 +157,7 @@ export default function MemberForm({
       isDeceased,
       burialPlace,
       isInLaw,
+      joinedClan,
       birthOrder,
       generation,
       note,
@@ -209,6 +211,7 @@ export default function MemberForm({
         deathLunarDay: death.deathLunarDay,
         isDeceased,
         isInLaw,
+        joinedClan,
         birthOrder,
         generation,
         otherNames,
@@ -270,6 +273,8 @@ export default function MemberForm({
             onGenderChange={setGender}
             isInLaw={isInLaw}
             onIsInLawChange={setIsInLaw}
+            joinedClan={joinedClan}
+            onJoinedClanChange={setJoinedClan}
             birthOrder={birthOrder}
             onBirthOrderChange={setBirthOrder}
             generation={generation}

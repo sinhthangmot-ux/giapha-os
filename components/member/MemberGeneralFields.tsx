@@ -17,6 +17,8 @@ interface MemberGeneralFieldsProps {
   onGenderChange: (value: Gender) => void
   isInLaw: boolean
   onIsInLawChange: (value: boolean) => void
+  joinedClan: boolean
+  onJoinedClanChange: (value: boolean) => void
   birthOrder: number | ''
   onBirthOrderChange: (value: number | '') => void
   generation: number | ''
@@ -58,6 +60,8 @@ export default function MemberGeneralFields({
   onGenderChange,
   isInLaw,
   onIsInLawChange,
+  joinedClan,
+  onJoinedClanChange,
   birthOrder,
   onBirthOrderChange,
   generation,
@@ -134,7 +138,7 @@ export default function MemberGeneralFields({
         </div>
       </div>
 
-      <div className='mt-2 flex items-center sm:mt-7'>
+      <div className='mt-2 flex flex-wrap items-center gap-x-6 gap-y-2 sm:mt-7'>
         <label className='group flex items-center gap-3'>
           <div className='relative flex items-center'>
             <input
@@ -149,6 +153,22 @@ export default function MemberGeneralFields({
           </div>
           <span className='text-sm font-medium text-stone-700 transition-colors group-hover:text-amber-700'>
             {t('inLaw')}
+          </span>
+        </label>
+        <label className='group flex items-center gap-3'>
+          <div className='relative flex items-center'>
+            <input
+              type='checkbox'
+              checked={joinedClan}
+              onChange={(e) => onJoinedClanChange(e.target.checked)}
+              className='peer sr-only'
+            />
+            <div className='flex size-5 items-center justify-center rounded border-2 border-stone-300 transition-colors peer-checked:border-amber-500 peer-checked:bg-amber-500'>
+              <CheckboxIcon checked={joinedClan} />
+            </div>
+          </div>
+          <span className='text-sm font-medium text-stone-700 transition-colors group-hover:text-amber-700'>
+            {t('joinedClan')}
           </span>
         </label>
       </div>

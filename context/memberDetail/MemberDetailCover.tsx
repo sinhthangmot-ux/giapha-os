@@ -8,11 +8,12 @@ import { FemaleIcon, MaleIcon } from '@/components/GenderIcons'
 import { useAvatarUrl } from '@/context/AvatarUrlContext'
 import { itemVariants } from '@/context/memberDetail/memberDetailShared'
 import { Person } from '@/types'
+import { avatarBorder } from '@/utils/personStatus'
 
 export default function MemberDetailCover({ person }: { person: Person }) {
   const avatarUrl = useAvatarUrl()
   return (
-    <div className='relative h-28 shrink-0 bg-linear-to-r from-stone-200 via-stone-100 to-stone-200 sm:h-36'>
+    <div className='relative h-24 shrink-0 bg-linear-to-r from-stone-200 via-stone-100 to-stone-200 sm:h-28'>
       {/* Decorative blur in cover */}
       <div
         className={`absolute -top-20 right-0 h-64 w-64 rounded-full opacity-40 blur-[60px] ${person.gender === 'male' ? 'bg-sky-300' : person.gender === 'female' ? 'bg-rose-300' : 'bg-stone-300'}`}
@@ -23,7 +24,7 @@ export default function MemberDetailCover({ person }: { person: Person }) {
         variants={itemVariants}
         className='absolute -bottom-12 left-6 z-10 sm:-bottom-16 sm:left-8'>
         <div
-          className={`flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-white text-sm font-medium text-white sm:h-32 sm:w-32 sm:border-[6px] sm:text-sm ${
+          className={`flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 ${avatarBorder(person)} text-sm font-medium text-white sm:h-32 sm:w-32 sm:border-[6px] sm:text-sm ${
             person.gender === 'male'
               ? 'bg-linear-to-br from-sky-400 to-sky-700'
               : person.gender === 'female'

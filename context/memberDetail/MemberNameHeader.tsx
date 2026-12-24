@@ -53,6 +53,11 @@ export default function MemberNameHeader({
                 : t('nthChild', { count: person.birth_order })}
             </span>
           )}
+          {person.joined_clan && (
+            <span className='rounded-md bg-lime-100 px-2 py-0.5 font-sans text-sm font-semibold whitespace-nowrap text-lime-800'>
+              {t('joinedClan')}
+            </span>
+          )}
           {person.generation != null && (
             <span className='rounded-md border border-emerald-200/60 bg-emerald-50/60 px-2 py-0.5 font-sans text-sm font-medium whitespace-nowrap text-emerald-700 sm:text-sm'>
               {t('generationLabel', { generation: person.generation })}
