@@ -1,5 +1,7 @@
+import ClanDinhStats from '@/components/ClanDinhStats'
 import FamilyStats from '@/components/FamilyStats'
 import { getServerTranslations } from '@/lib/i18n/server'
+import { computeDinhStats } from '@/utils/dinhStats'
 import {
   computeFamilyStats,
   STATS_PERSON_COLUMNS,
@@ -55,6 +57,7 @@ export default async function StatsPage() {
 
       <main className='mx-auto w-full max-w-5xl flex-1 px-4 sm:px-4 lg:px-5'>
         <FamilyStats stats={stats} />
+        <ClanDinhStats stats={computeDinhStats(persons ?? [])} />
       </main>
     </div>
   )

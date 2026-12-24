@@ -133,6 +133,27 @@ describe('buildDescendantGenerationUpdates', () => {
     ])
   })
 
+  it('sets root + depth even when the old values are stale', () => {
+    const depths = new Map([
+      ['c', 1],
+      ['g', 2]
+    ])
+    expect(
+      buildDescendantGenerationUpdates(
+        [
+          { id: 'c', generation: 9 },
+          { id: 'g', generation: 4 }
+        ],
+        3,
+        3,
+        depths
+      )
+    ).toEqual([
+      { id: 'c', generation: 4 },
+      { id: 'g', generation: 5 }
+    ])
+  })
+
   it('only sends the generation column', () => {
     const [row] = buildDescendantGenerationUpdates(
       [{ id: 'a', generation: 2 }],

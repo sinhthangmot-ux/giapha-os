@@ -1348,6 +1348,13 @@ export const messages = {
     newPassword: 'Mật khẩu mới',
     joinedClan: 'Đã vào họ',
     joinedClanStat: 'Đã vào họ',
+    dinhStatsTitle: 'Xuất đinh và lộc tổ',
+    dinhJoined: 'Đinh đã vào họ',
+    dinhNotJoined: 'Đinh chưa vào họ',
+    dinhNoGeneration: 'Chưa rõ đời',
+    dinhNotJoinedList: 'Danh sách chưa vào họ',
+    locToTotal: 'Tổng tiền lộc tổ (đồng)',
+    locToPerDinh: 'Mỗi đinh nhận',
     allowDescendantEdit:
       'Cho phép chỉnh sửa thông tin thành viên là con cháu của người dùng',
     allowDescendantEditHint:
@@ -2866,6 +2873,13 @@ export const messages = {
     newPassword: 'New password',
     joinedClan: 'Has joined the clan',
     joinedClanStat: 'Joined the clan',
+    dinhStatsTitle: 'Male line and ancestral share',
+    dinhJoined: 'Men who joined the clan',
+    dinhNotJoined: 'Men not yet joined',
+    dinhNoGeneration: 'Generation unknown',
+    dinhNotJoinedList: 'Not yet joined',
+    locToTotal: 'Total ancestral share (VND)',
+    locToPerDinh: 'Each man receives',
     allowDescendantEdit:
       'Let users edit the info of members who are their descendants',
     allowDescendantEditHint:

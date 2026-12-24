@@ -61,8 +61,11 @@ export function collectDescendantDepths(
 }
 
 /**
- * Shifts the generation of each descendant by `delta` (never below 1).
- * Members without a generation get `rootGeneration + depth` instead.
+ * A child is always one generation below the parent, so with the root's
+ * generation and each descendant's depth every descendant gets
+ * `rootGeneration + depth`, whatever it held before (stale or empty).
+ * Without them it falls back to shifting the old value by `delta` (never
+ * below 1) and skips members without one.
  */
 export function buildDescendantGenerationUpdates(
   persons: { id: string; generation: number | null }[],
@@ -72,13 +75,12 @@ export function buildDescendantGenerationUpdates(
 ): GenerationUpdate[] {
   const updates: GenerationUpdate[] = []
   for (const p of persons) {
-    if (p.generation !== null && p.generation !== undefined) {
+    const depth = depths?.get(p.id)
+    if (rootGeneration != null && depth !== undefined) {
+      const generation = Math.max(1, rootGeneration + depth)
+      if (generation !== p.generation) updates.push({ id: p.id, generation })
+    } else if (p.generation !== null && p.generation !== undefined) {
       updates.push({ id: p.id, generation: Math.max(1, p.generation + delta) })
-    } else if (rootGeneration != null && depths?.has(p.id)) {
-      updates.push({
-        id: p.id,
-        generation: Math.max(1, rootGeneration + (depths.get(p.id) as number))
-      })
     }
   }
   return updates
