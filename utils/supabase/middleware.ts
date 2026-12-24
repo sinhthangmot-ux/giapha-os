@@ -71,12 +71,9 @@ export async function updateSession(request: NextRequest) {
   // issues with cross-browser cookies across mobile browsers.
   // https://supabase.com/docs/guides/auth/server-side/nextjs
 
-  const t0 = Date.now()
   const {
     data: { user }
   } = await supabase.auth.getUser()
-  const tAuth = Date.now() - t0
-  let tProbe = 0
 
   // Protected routes
   const protectedPaths = ['/dashboard']
@@ -95,12 +92,10 @@ export async function updateSession(request: NextRequest) {
     !schemaReady &&
     request.cookies.get(SCHEMA_COOKIE)?.value !== '1'
   ) {
-    const probeStart = Date.now()
     const { error: profileError } = await supabase
       .from('profiles')
       .select('id')
       .limit(1)
-    tProbe = Date.now() - probeStart
 
     if (
       profileError &&
@@ -152,10 +147,5 @@ export async function updateSession(request: NextRequest) {
       sameSite: 'lax'
     })
   }
-  supabaseResponse.headers.set(
-    'Server-Timing',
-    `mw-auth;dur=${tAuth}, mw-probe;dur=${tProbe}, mw-total;dur=${Date.now() - t0}`
-  )
-  console.log(`[timing] middleware auth ${tAuth}ms probe ${tProbe}ms`)
   return supabaseResponse
 }

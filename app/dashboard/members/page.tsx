@@ -16,7 +16,6 @@ import {
 } from '@/utils/personColumns'
 import { fetchAllRowsOrThrow } from '@/utils/supabase/fetchAll'
 import { getProfile, getSupabase } from '@/utils/supabase/queries'
-import { timed } from '@/utils/timing'
 import { pickDefaultRootId } from '@/utils/treeRoot'
 import { windowRootId } from '@/utils/viewerWindow'
 import { parseViewMode } from '@/utils/viewMode'
@@ -45,26 +44,24 @@ export default async function FamilyTreePage({ searchParams }: PageProps) {
   // rows), so they run alongside it instead of after it.
   const [profile, [personsRes, relsRes]] = await Promise.all([
     getProfile(),
-    timed('members persons+rels', () =>
-      Promise.all([
-        fetchAllRowsOrThrow((from, to) =>
-          supabase
-            .from('persons')
-            .select(PERSON_LIST_COLUMNS)
-            .order('birth_year', { ascending: true, nullsFirst: false })
-            .order('id')
-            .range(from, to)
-        ),
-        fetchAllRowsOrThrow((from, to) =>
-          supabase
-            .from('relationships')
-            .select(RELATIONSHIP_COLUMNS)
-            .order('created_at')
-            .order('id')
-            .range(from, to)
-        )
-      ])
-    )
+    Promise.all([
+      fetchAllRowsOrThrow((from, to) =>
+        supabase
+          .from('persons')
+          .select(PERSON_LIST_COLUMNS)
+          .order('birth_year', { ascending: true, nullsFirst: false })
+          .order('id')
+          .range(from, to)
+      ),
+      fetchAllRowsOrThrow((from, to) =>
+        supabase
+          .from('relationships')
+          .select(RELATIONSHIP_COLUMNS)
+          .order('created_at')
+          .order('id')
+          .range(from, to)
+      )
+    ])
   ])
   const canEdit =
     profile?.is_active === true &&
@@ -80,7 +77,7 @@ export default async function FamilyTreePage({ searchParams }: PageProps) {
   // users sign, the same rule the /api/avatar route applies; the same URLs
   // come back on the next load, so the browser serves the photos from cache.
   const signedAvatarUrls = profile?.is_active
-    ? await timed('signAvatarUrls', () => signAvatarUrls(supabase, persons))
+    ? await signAvatarUrls(supabase, persons)
     : NO_SIGNED_AVATAR_URLS
 
   // Prepare map and roots for tree views
