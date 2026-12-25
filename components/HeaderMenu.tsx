@@ -7,6 +7,7 @@ import {
   BookOpen,
   ChevronDown,
   Database,
+  Flower2,
   GitMerge,
   Info,
   Network,
@@ -74,6 +75,12 @@ export default function HeaderMenu() {
       icon: ScrollText,
       label: t('clanPageTitle'),
       hover: 'hover:bg-amber-50 hover:text-amber-700'
+    },
+    {
+      href: '/dashboard/ritual',
+      icon: Flower2,
+      label: t('ritualMenuTitle'),
+      hover: 'hover:bg-rose-50 hover:text-rose-700'
     },
     {
       href: '/dashboard/stats',
