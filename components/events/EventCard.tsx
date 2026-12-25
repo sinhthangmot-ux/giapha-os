@@ -191,7 +191,7 @@ export default function EventCard({
           )}
           {isCustom && event.ritual && event.personId && (
             <Link
-              href={`/dashboard/events/${event.personId}`}
+              href={`/dashboard/events/${event.personId}?year=${event.nextOccurrence.getFullYear()}`}
               onClick={(e) => e.stopPropagation()}
               className='mt-1 inline-flex w-fit items-center rounded-lg bg-amber-100 px-2.5 py-1 text-sm font-medium text-amber-800 hover:bg-amber-200'>
               {t('ritualLink')}

@@ -1349,6 +1349,13 @@ export const messages = {
     joinedClan: 'Đã vào họ',
     joinedClanStat: 'Đã vào họ',
     ritualLink: 'Phân công và tiến cúng',
+    ritualMenuTitle: 'Xôi hộc và tiến cúng',
+    ritualMenuDescription:
+      'Phân công xôi hộc và danh sách tiến cúng theo từng đợt giỗ tổ',
+    ritualTabDuty: 'Xôi hộc',
+    ritualTabOffering: 'Tiến cúng',
+    ritualListEmpty:
+      'Chưa có đợt nào. Bô lão hoặc quản trị viên đặt số xuất xôi hộc hay bật tiến cúng khi sửa sự kiện.',
     ritualPageTitle: 'Giỗ tổ: phân công và tiến cúng',
     ritualEmpty:
       'Sự kiện chưa có số xuất xôi hộc và chưa bật tiến cúng. Bô lão hoặc quản trị viên đặt trong phần sửa sự kiện.',
@@ -2905,6 +2912,13 @@ export const messages = {
     joinedClan: 'Has joined the clan',
     joinedClanStat: 'Joined the clan',
     ritualLink: 'Duties and offerings',
+    ritualMenuTitle: 'Sticky rice and offerings',
+    ritualMenuDescription:
+      'Sticky-rice duties and offering lists for each ancestral ceremony',
+    ritualTabDuty: 'Sticky rice',
+    ritualTabOffering: 'Offerings',
+    ritualListEmpty:
+      'Nothing yet. An elder or admin sets the portions or turns on offerings when editing an event.',
     ritualPageTitle: 'Ancestral ceremony: duties and offerings',
     ritualEmpty:
       'This event has no sticky-rice portions and no offerings. An elder or admin sets them when editing the event.',

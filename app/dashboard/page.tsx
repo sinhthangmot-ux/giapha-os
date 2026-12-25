@@ -105,6 +105,12 @@ export default async function DashboardLaunchpad() {
       href: '/dashboard/kinship'
     },
     {
+      title: t('ritualMenuTitle'),
+      description: t('ritualMenuDescription'),
+      icon: Flower2,
+      href: '/dashboard/ritual'
+    },
+    {
       title: t('statsPageTitle'),
       description: t('statisticsDescription'),
       icon: BarChart2,
