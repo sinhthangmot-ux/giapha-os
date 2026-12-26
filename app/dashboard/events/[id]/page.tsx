@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation'
 
 import EventRitual from '@/components/EventRitual'
 import { getServerTranslations } from '@/lib/i18n/server'
+import { vnToday } from '@/utils/dateHelpers'
+import { ritualYears } from '@/utils/ritualSummary'
 import { fetchAllRowsOrThrow } from '@/utils/supabase/fetchAll'
 import { getSupabase } from '@/utils/supabase/queries'
 import { isUuid } from '@/utils/uuid'
@@ -13,11 +15,14 @@ export async function generateMetadata() {
 }
 
 export default async function EventRitualPage({
-  params
+  params,
+  searchParams
 }: {
   params: Promise<{ id: string }>
+  searchParams: Promise<{ year?: string }>
 }) {
   const { id } = await params
+  const { year: yearParam } = await searchParams
   if (!isUuid(id)) notFound()
 
   const [{ t }, supabase] = await Promise.all([
@@ -27,10 +32,32 @@ export default async function EventRitualPage({
 
   const { data: event } = await supabase
     .from('custom_events')
-    .select('id, name, event_date, location, portions, has_offerings')
+    .select(
+      'id, name, event_date, location, portions, has_offerings, recurrence'
+    )
     .eq('id', id)
     .maybeSingle()
   if (!event) notFound()
+
+  const { data: years } = await supabase
+    .from('event_duties')
+    .select('year')
+    .eq('event_id', id)
+  const { data: offerYears } = await supabase
+    .from('event_offerings')
+    .select('year')
+    .eq('event_id', id)
+  const yearList = ritualYears(
+    event,
+    [...(years ?? []), ...(offerYears ?? [])].map((r) => r.year as number),
+    vnToday().getFullYear()
+  )
+  const requested = Number(yearParam)
+  const year = yearList.includes(requested)
+    ? requested
+    : Number.isInteger(requested) && requested > 1900 && requested < 3000
+      ? requested
+      : yearList[0]
 
   const [{ data: duties }, { data: offerings }, allDuties, persons] =
     await Promise.all([
@@ -38,11 +65,13 @@ export default async function EventRitualPage({
         .from('event_duties')
         .select('id, person_id, cycle, mode, done')
         .eq('event_id', id)
+        .eq('year', year)
         .order('created_at'),
       supabase
         .from('event_offerings')
         .select('id, person_id, donor_name, amount, in_kind, note')
         .eq('event_id', id)
+        .eq('year', year)
         .order('created_at'),
       fetchAllRowsOrThrow<{ person_id: string; cycle: number }>((from, to) =>
         supabase
@@ -80,6 +109,8 @@ export default async function EventRitualPage({
       </Link>
       <EventRitual
         event={event}
+        year={year}
+        years={[...new Set([year, ...yearList])].sort((a, b) => b - a)}
         duties={duties ?? []}
         offerings={offerings ?? []}
         allDuties={allDuties.data ?? []}

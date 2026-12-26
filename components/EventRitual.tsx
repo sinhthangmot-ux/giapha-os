@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
@@ -33,6 +34,8 @@ const fmt = (n: number) => n.toLocaleString('vi-VN')
 
 export default function EventRitual({
   event,
+  year,
+  years,
   duties,
   offerings,
   allDuties,
@@ -46,6 +49,8 @@ export default function EventRitual({
     portions: number | null
     has_offerings: boolean | null
   }
+  year: number
+  years: number[]
   duties: Duty[]
   offerings: Offering[]
   allDuties: { person_id: string; cycle: number }[]
@@ -85,14 +90,17 @@ export default function EventRitual({
 
   const addDuty = (personId: string, c: number) =>
     run(
-      supabase
-        .from('event_duties')
-        .insert({ event_id: event.id, person_id: personId, cycle: c })
+      supabase.from('event_duties').insert({
+        event_id: event.id,
+        year,
+        person_id: personId,
+        cycle: c
+      })
     )
 
   const suggest = () => {
     const rows = suggestDuties(dinh, allDuties, missing, new Set(onEvent)).map(
-      (d) => ({ event_id: event.id, ...d })
+      (d) => ({ event_id: event.id, year, ...d })
     )
     if (rows.length > 0) run(supabase.from('event_duties').insert(rows))
   }
@@ -105,6 +113,7 @@ export default function EventRitual({
     run(
       supabase.from('event_offerings').insert({
         event_id: event.id,
+        year,
         person_id: matches.length === 1 ? matches[0].id : null,
         donor_name: typed || null,
         amount: value,
@@ -124,7 +133,21 @@ export default function EventRitual({
   return (
     <div className='space-y-4 pt-2'>
       <div>
-        <h1 className='title'>{event.name}</h1>
+        <h1 className='title'>
+          {event.name} {year}
+        </h1>
+        {years.length > 1 && (
+          <div className='mt-2 flex flex-wrap gap-2'>
+            {years.map((y) => (
+              <Link
+                key={y}
+                href={`/dashboard/events/${event.id}?year=${y}`}
+                className={`rounded-lg px-3 py-1 text-sm font-medium ${y === year ? 'bg-amber-500 text-white' : 'bg-stone-100 text-stone-700 hover:bg-amber-100'}`}>
+                {y}
+              </Link>
+            ))}
+          </div>
+        )}
         <p className='text-sm text-stone-500'>
           {event.event_date}
           {event.location ? ` · ${event.location}` : ''}
