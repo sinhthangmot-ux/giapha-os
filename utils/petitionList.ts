@@ -145,3 +145,40 @@ export function petitionList<P extends PetitionPerson>(
   })
   return sections
 }
+
+/** Lines that must stay with a heading, or the whole block moves on. */
+const MIN_LINES = 3
+
+/** How many leading groups it takes to put MIN_LINES names under a heading. */
+export function leadCount(sizes: number[]): number {
+  let lines = 0
+  const i = sizes.findIndex((n) => (lines += n) >= MIN_LINES)
+  return i < 0 ? sizes.length : i + 1
+}
+
+/**
+ * Where to start the second column so the taller one is as short as possible.
+ */
+export function splitColumns(heights: number[]): {
+  split: number
+  tallest: number
+} {
+  const total = heights.reduce((a, b) => a + b, 0)
+  let best = { split: heights.length, tallest: total }
+  let left = 0
+  heights.forEach((h, i) => {
+    left += h
+    const tallest = Math.max(left, total - left)
+    if (tallest < best.tallest) best = { split: i + 1, tallest }
+  })
+  return best
+}
+
+/**
+ * Print size in points that puts a column of `tallest` em on one A4 page.
+ * shortcut: below 7pt it is unreadable, so a huge family takes more pages.
+ */
+export function printSize(tallest: number): number {
+  const usable = 620 // A4 less margins, the heading and some slack, in points
+  return Math.round(Math.min(13, Math.max(7, usable / tallest)) * 10) / 10
+}

@@ -63,7 +63,7 @@ export default async function PetitionPage({
         </div>
       </div>
       {person && (
-        <div className='card-feature mt-4 print:mt-0 print:border-0 print:p-0'>
+        <div className='card-feature mt-4 print:mt-0 print:rounded-none! print:bg-transparent! print:p-0!'>
           <h2 className='mb-5 text-center font-serif text-xl font-semibold text-stone-900'>
             {heading}
           </h2>
