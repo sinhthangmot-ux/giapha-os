@@ -69,6 +69,33 @@ export interface CustomEventExport {
   created_by: string | null
   /** Missing in backups made before events could repeat (= 'none'). */
   recurrence?: CustomEventRecurrence | null
+  /** Ceremony settings; missing in backups made before v7. */
+  portions?: number | null
+  pay_portions?: number | null
+  has_offerings?: boolean | null
+}
+
+/** Who cooks or pays for a xôi hộc portion in one year of an event. */
+export interface EventDutyExport {
+  event_id: string
+  year: number
+  person_id: string
+  cycle: number
+  mode: 'cook' | 'pay'
+  done: boolean
+  created_at?: string
+}
+
+/** An offering in one year of an event. */
+export interface EventOfferingExport {
+  event_id: string
+  year: number
+  person_id: string | null
+  donor_name: string | null
+  amount: number
+  in_kind: string | null
+  note: string | null
+  created_at?: string
 }
 
 /** A member tagged in a gallery photo. The photos themselves are not in the backup. */
@@ -86,6 +113,9 @@ export interface BackupPayload {
   custom_events?: CustomEventExport[]
   /** Missing in backups made before photo tags (= none in the file). */
   gallery_item_persons?: GalleryTagExport[]
+  /** Missing before v7: the restore then keeps the lists in the database. */
+  event_duties?: EventDutyExport[]
+  event_offerings?: EventOfferingExport[]
 }
 
 export interface ImportPayload {
@@ -96,6 +126,9 @@ export interface ImportPayload {
   person_details_private?: PersonDetailsPrivateExport[]
   custom_events?: CustomEventExport[]
   gallery_item_persons?: GalleryTagExport[]
+  /** Missing before v7: the restore then keeps the lists in the database. */
+  event_duties?: EventDutyExport[]
+  event_offerings?: EventOfferingExport[]
 }
 
 export type SanitizedPerson = Omit<
@@ -136,6 +169,9 @@ export interface RestorePayload {
    * database keeps the tags it has for the members that are restored.
    */
   gallery_item_persons?: GalleryTagExport[]
+  /** Missing before v7: the restore then keeps the lists in the database. */
+  event_duties?: EventDutyExport[]
+  event_offerings?: EventOfferingExport[]
 }
 
 export const RESTORE_PAYLOAD_VERSION = 1
@@ -144,10 +180,10 @@ export const RESTORE_PAYLOAD_VERSION = 1
  * Version written into JSON backups. v2 added birth order and generation, v3
  * lunar death dates, private details, relationship notes and custom events, v4
  * the recurrence of custom events, v5 the burial place, v6 the members tagged
- * in gallery photos. Raise it when the backup format changes;
+ * in gallery photos, v7 xôi hộc portions, duties and offerings. Raise it when the backup format changes;
  * files with a higher version are refused.
  */
-export const BACKUP_VERSION = 6
+export const BACKUP_VERSION = 7
 
 // Keep in sync with private.restore_backup in docs/migrations.
 export const MAX_PERSONS = 10000
@@ -155,6 +191,7 @@ export const MAX_RELATIONSHIPS = 30000
 export const MAX_PRIVATE_DETAILS = 10000
 export const MAX_CUSTOM_EVENTS = 10000
 export const MAX_GALLERY_TAGS = 100000
+export const MAX_RITUAL_ROWS = 100000
 /** Relationship problems listed when a backup is refused. */
 export const MAX_REPORTED_ISSUES = 10
 
@@ -220,6 +257,34 @@ function isValidEventDate(value: unknown): value is string {
   const [year, month, day] = value.split('-').map(Number)
   return isValidSolarDate(year, month, day)
 }
+
+const isCount = (value: unknown, max: number): value is number =>
+  typeof value === 'number' &&
+  Number.isInteger(value) &&
+  value >= 0 &&
+  value <= max
+
+const isOccurrence = (row: Record<string, unknown>) =>
+  typeof row.event_id === 'string' &&
+  isUuid(row.event_id) &&
+  isCount(row.year, 9999) &&
+  (row.created_at == null || !isNaN(Date.parse(String(row.created_at))))
+
+const isValidDuty = (row: Record<string, unknown>) =>
+  isOccurrence(row) &&
+  typeof row.person_id === 'string' &&
+  isUuid(row.person_id) &&
+  isCount(row.cycle, MAX_INT) &&
+  row.cycle >= 1 &&
+  (row.mode === 'cook' || row.mode === 'pay') &&
+  typeof row.done === 'boolean'
+
+const isValidOffering = (row: Record<string, unknown>) =>
+  isOccurrence(row) &&
+  (row.person_id == null ||
+    (typeof row.person_id === 'string' && isUuid(row.person_id))) &&
+  isCount(row.amount, Number.MAX_SAFE_INTEGER) &&
+  ['donor_name', 'in_kind', 'note'].every((f) => isShortText(row[f], MAX_NOTE))
 
 export type Translator = (
   key: TranslationKey,
@@ -371,6 +436,14 @@ export function validateImportPayload(
         toRecurrence(row.recurrence) !== row.recurrence
       )
         return t('invalidEventRecurrence')
+      const portions = row.portions ?? 0
+      const payPortions = row.pay_portions ?? 0
+      if (
+        !isCount(portions, MAX_INT) ||
+        !isCount(payPortions, portions) ||
+        !['boolean', 'undefined'].includes(typeof (row.has_offerings ?? false))
+      )
+        return t('invalidRitualData')
     }
   }
 
@@ -390,6 +463,20 @@ export function validateImportPayload(
       )
         return t('invalidGalleryTag')
     }
+  }
+
+  // Like tags, rows of an event or member not in the file are skipped later.
+  for (const [rows, isValid] of [
+    [payload.event_duties, isValidDuty],
+    [payload.event_offerings, isValidOffering]
+  ] as const) {
+    if (rows === undefined) continue
+    if (
+      !Array.isArray(rows) ||
+      rows.length > MAX_RITUAL_ROWS ||
+      !rows.every((row) => isValid((row ?? {}) as Record<string, unknown>))
+    )
+      return t('invalidRitualData')
   }
 
   return checkRelationshipIssues(
@@ -512,6 +599,16 @@ export function sanitizePrivateDetails(
   }
 }
 
+/** Only when the row has them, so an older file is recognised as such. */
+function ritualFields(e: CustomEventExport) {
+  if (e.portions == null) return {}
+  return {
+    portions: e.portions,
+    pay_portions: e.pay_portions ?? 0,
+    has_offerings: e.has_offerings ?? false
+  }
+}
+
 export function sanitizeCustomEvent(
   e: CustomEventExport
 ): SanitizedCustomEvent {
@@ -521,7 +618,8 @@ export function sanitizeCustomEvent(
     content: e.content ?? null,
     event_date: e.event_date,
     location: e.location ?? null,
-    recurrence: toRecurrence(e.recurrence)
+    recurrence: toRecurrence(e.recurrence),
+    ...ritualFields(e)
   }
 }
 
@@ -534,7 +632,8 @@ export function toCustomEventExport(e: CustomEventExport): CustomEventExport {
     event_date: e.event_date,
     location: e.location ?? null,
     created_by: e.created_by ?? null,
-    recurrence: toRecurrence(e.recurrence)
+    recurrence: toRecurrence(e.recurrence),
+    ...ritualFields(e)
   }
 }
 
@@ -546,10 +645,13 @@ export function toCustomEventExport(e: CustomEventExport): CustomEventExport {
 export function legacyCustomEventRows(
   events: SanitizedCustomEvent[]
 ): object[] {
-  if (events.some((e) => e.recurrence !== 'none')) return events
+  const repeats = events.some((e) => e.recurrence !== 'none')
   return events.map((event) => {
     const row: Partial<SanitizedCustomEvent> = { ...event }
-    delete row.recurrence
+    if (!repeats) delete row.recurrence
+    delete row.portions
+    delete row.pay_portions
+    delete row.has_offerings
     return row
   })
 }
@@ -580,7 +682,9 @@ export function buildRestorePayload(input: ImportPayload): RestorePayload {
     relationships,
     person_details_private: privateDetails,
     custom_events: customEvents,
-    ...(galleryTags ? { gallery_item_persons: galleryTags } : {})
+    ...(galleryTags ? { gallery_item_persons: galleryTags } : {}),
+    ...(input.event_duties ? { event_duties: input.event_duties } : {}),
+    ...(input.event_offerings ? { event_offerings: input.event_offerings } : {})
   }
 }
 

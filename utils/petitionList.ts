@@ -146,6 +146,18 @@ export function petitionList<P extends PetitionPerson>(
   return sections
 }
 
+/** Everyone who has died, one group per generation, the elders first. */
+export function deceasedByGeneration<
+  P extends PetitionPerson & { generation: number | null }
+>(persons: P[]): { generation: number | null; members: P[] }[] {
+  const map = new Map<number | null, P[]>()
+  for (const p of persons.filter((p) => p.is_deceased).sort(compareBirth))
+    map.set(p.generation, [...(map.get(p.generation) ?? []), p])
+  return [...map]
+    .map(([generation, members]) => ({ generation, members }))
+    .sort((a, b) => (a.generation ?? Infinity) - (b.generation ?? Infinity))
+}
+
 /** Lines that must stay with a heading, or the whole block moves on. */
 const MIN_LINES = 3
 

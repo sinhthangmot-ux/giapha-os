@@ -2,6 +2,10 @@ import JSZip from 'jszip'
 import Papa from 'papaparse'
 
 import { Person, Relationship } from '@/types'
+import type {
+  EventDutyExport,
+  EventOfferingExport
+} from '@/utils/backupPayload'
 import {
   CsvParseError,
   CsvParseProblem,
@@ -27,6 +31,16 @@ const PERSON_TYPED_FIELDS = new Set([
   'joined_clan',
   'birth_order',
   'generation'
+])
+
+const RITUAL_TYPED_FIELDS = new Set([
+  'portions',
+  'pay_portions',
+  'has_offerings',
+  'year',
+  'cycle',
+  'done',
+  'amount'
 ])
 
 // Spreadsheet apps run a cell starting with one of these as a formula. On
@@ -136,6 +150,9 @@ interface CustomEventRow {
   created_by: string | null
   /** Missing in files exported before events could repeat (= 'none'). */
   recurrence?: string | null
+  portions?: number | null
+  pay_portions?: number | null
+  has_offerings?: boolean | null
 }
 
 export async function exportToCsvZip(data: {
@@ -143,6 +160,8 @@ export async function exportToCsvZip(data: {
   relationships: object[]
   person_details_private?: PersonDetailsPrivateRow[]
   custom_events?: CustomEventRow[]
+  event_duties?: EventDutyExport[]
+  event_offerings?: EventOfferingExport[]
 }): Promise<Blob> {
   const personsCsv = unparseCsv(data.persons)
   const relationshipsCsv = unparseCsv(data.relationships)
@@ -162,6 +181,11 @@ export async function exportToCsvZip(data: {
     zip.file('custom_events.csv', unparseCsv(data.custom_events))
   }
 
+  if (data.event_duties?.length)
+    zip.file('event_duties.csv', unparseCsv(data.event_duties))
+  if (data.event_offerings?.length)
+    zip.file('event_offerings.csv', unparseCsv(data.event_offerings))
+
   const zipBlob = await zip.generateAsync({ type: 'blob' })
   return zipBlob
 }
@@ -171,6 +195,8 @@ export async function parseCsvZip(zipBlob: Blob): Promise<{
   relationships: Partial<Relationship>[]
   person_details_private?: PersonDetailsPrivateRow[]
   custom_events?: CustomEventRow[]
+  event_duties?: EventDutyExport[]
+  event_offerings?: EventOfferingExport[]
 }> {
   const zip = new JSZip()
   const loadedZip = await zip.loadAsync(zipBlob)
@@ -192,6 +218,8 @@ export async function parseCsvZip(zipBlob: Blob): Promise<{
     relationships: Partial<Relationship>[]
     person_details_private?: PersonDetailsPrivateRow[]
     custom_events?: CustomEventRow[]
+    event_duties?: EventDutyExport[]
+    event_offerings?: EventOfferingExport[]
   } = {
     persons: parseCsv<Partial<Person>>(
       personsCsvRaw,
@@ -218,7 +246,25 @@ export async function parseCsvZip(zipBlob: Blob): Promise<{
   if (eventsFile) {
     result.custom_events = parseCsv<CustomEventRow>(
       await eventsFile.async('text'),
-      'custom_events.csv'
+      'custom_events.csv',
+      RITUAL_TYPED_FIELDS
+    )
+  }
+
+  const dutiesFile = loadedZip.file('event_duties.csv')
+  if (dutiesFile) {
+    result.event_duties = parseCsv<EventDutyExport>(
+      await dutiesFile.async('text'),
+      'event_duties.csv',
+      RITUAL_TYPED_FIELDS
+    )
+  }
+  const offeringsFile = loadedZip.file('event_offerings.csv')
+  if (offeringsFile) {
+    result.event_offerings = parseCsv<EventOfferingExport>(
+      await offeringsFile.async('text'),
+      'event_offerings.csv',
+      RITUAL_TYPED_FIELDS
     )
   }
 

@@ -1,13 +1,15 @@
 import PetitionPicker from '@/components/PetitionPicker'
-import PetitionSheet from '@/components/PetitionSheet'
+import PetitionShareButton from '@/components/PetitionShareButton'
+import PetitionSheet, { SheetColumns } from '@/components/PetitionSheet'
 import PrintButton from '@/components/PrintButton'
 import { getServerTranslations } from '@/lib/i18n/server'
 import type { Person, Relationship } from '@/types'
+import { deathLunarDate } from '@/utils/lineageBook'
 import {
   PERSON_LIST_COLUMNS,
   RELATIONSHIP_COLUMNS
 } from '@/utils/personColumns'
-import { petitionList } from '@/utils/petitionList'
+import { deceasedByGeneration, petitionList } from '@/utils/petitionList'
 import { fetchAllRowsOrThrow } from '@/utils/supabase/fetchAll'
 import { getSupabase } from '@/utils/supabase/queries'
 
@@ -48,6 +50,24 @@ export default async function PetitionPage({
   const relationships = (relRows ?? []) as unknown as Relationship[]
   const person = persons.find((p) => p.id === personId)
   const sections = person ? petitionList(person.id, persons, relationships) : []
+  const souls = deceasedByGeneration(persons).map(
+    ({ generation, members }) => ({
+      title: generation
+        ? t('generationOf', { generation })
+        : t('petitionSoulsNoGeneration'),
+      groups: members.map((p) => {
+        const d = deathLunarDate(p)
+        return {
+          note: d
+            ? t('petitionDeathDay', {
+                date: `${d.day}/${d.month}${d.leap ? t('leapMonth') : ''}`
+              })
+            : null,
+          names: [p.full_name]
+        }
+      })
+    })
+  )
   const heading = person
     ? t('petitionHeading', { name: person.full_name })
     : t('petitionTitle')
@@ -59,11 +79,18 @@ export default async function PetitionPage({
         <p className='text-sm text-stone-500'>{t('petitionDescription')}</p>
         <div className='flex flex-wrap items-end gap-3'>
           <PetitionPicker persons={persons} selectedId={person?.id ?? null} />
-          {sections.length > 0 && <PrintButton title={heading} />}
+          {person && (sections.length > 0 || souls.length > 0) && (
+            <>
+              <PrintButton title={heading} />
+              <PetitionShareButton key={person.id} title={heading} />
+            </>
+          )}
         </div>
       </div>
       {person && (
-        <div className='card-feature mt-4 print:mt-0 print:rounded-none! print:bg-transparent! print:p-0!'>
+        <div
+          data-share-page={sections.length > 0 ? '' : undefined}
+          className={`card-feature mt-4 ${sections.length > 0 ? '' : 'print:hidden'} print:mt-0 print:rounded-none! print:bg-transparent! print:p-0!`}>
           <h2 className='mb-5 text-center font-serif text-xl font-semibold text-stone-900'>
             {heading}
           </h2>
@@ -72,6 +99,16 @@ export default async function PetitionPage({
           ) : (
             <p className='text-sm text-stone-500'>{t('petitionEmpty')}</p>
           )}
+        </div>
+      )}
+      {person && souls.length > 0 && (
+        <div
+          data-share-page=''
+          className={`card-feature mt-4 ${sections.length > 0 ? 'print:break-before-page' : ''} print:mt-0 print:rounded-none! print:bg-transparent! print:p-0!`}>
+          <h2 className='mb-5 text-center font-serif text-xl font-semibold text-stone-900'>
+            {t('petitionSouls')}
+          </h2>
+          <SheetColumns blocks={souls} />
         </div>
       )}
     </div>
