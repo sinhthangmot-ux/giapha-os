@@ -41,8 +41,11 @@ mock.module('@/utils/supabase/admin', () => ({
   }
 }))
 
-const { notifyAdminIfPending, notifyAdminOfPendingUser } =
-  await import('./approval-notification')
+const {
+  notifyAdminIfPending,
+  notifyAdminOfPendingUser,
+  notifyApproversOfLinkRequest
+} = await import('./approval-notification')
 
 const ENV_KEYS = [
   'RESEND_API_KEY',
@@ -435,5 +438,56 @@ describe('notifyAdminIfPending', () => {
       expect(calls).toHaveLength(0)
     }
     expect(sent).toHaveLength(0)
+  })
+})
+
+describe('notifyApproversOfLinkRequest', () => {
+  let requested: string | null
+  beforeEach(() => {
+    requested = 'p1'
+    respond = (call) => {
+      if (call.table === 'persons') return { data: { full_name: 'Vũ <An>' } }
+      if (call.single)
+        return {
+          data: { display_name: 'Bình', requested_person_id: requested }
+        }
+      return { data: [{ id: 'a1' }, { id: 'a2' }] }
+    }
+  })
+
+  test('mails each approver separately, never the member who asks', async () => {
+    expect((await notifyApproversOfLinkRequest(user)).sent).toBe(true)
+    expect(sent).toHaveLength(1)
+    const batch = sent[0].body as unknown as Record<string, string>[]
+    expect(batch.map((mail) => mail.to)).toEqual([
+      ['one@example.com'],
+      ['two@example.com']
+    ] as never)
+    expect(batch[0].subject).toBe('Chờ duyệt: Bình nhận là Vũ <An>')
+    expect(batch[0].html).toContain('Vũ &lt;An&gt;')
+    expect(batch[0].text).toContain('https://tree.example.com/dashboard')
+    const approvers = calls.find((c) => c.table === 'profiles' && !c.single)
+    expect(approvers?.filters).toEqual([
+      ['eq', 'is_active', true],
+      ['or', '', 'role.in.(admin,editor),is_elder.eq.true'],
+      ['neq', 'id', 'u1']
+    ])
+  })
+
+  test('sends nothing without a request or without Resend settings', async () => {
+    requested = null
+    expect((await notifyApproversOfLinkRequest(user)).reason).toBe(
+      'not_pending'
+    )
+    delete process.env.RESEND_API_KEY
+    expect((await notifyApproversOfLinkRequest(user)).configured).toBe(false)
+    expect(sent).toHaveLength(0)
+  })
+
+  test('reports a refusal by Resend', async () => {
+    fetchStatus = 422
+    expect((await notifyApproversOfLinkRequest(user)).reason).toBe(
+      'email_send_failed'
+    )
   })
 })

@@ -20,6 +20,8 @@ Locking an account in **Manage users** also revokes its open approval link: the 
 
 A locked account is no longer pending approval: signing in again opens no new approval request and sends administrators no new email. The approval link checks and activates the account in one database transaction, so locking the account while the approval page is open (even right as "Confirm approval" is pressed) leaves it locked. Needs the migration `20261031180000_lock_blocks_approval.sql`; until it is run, the approval link shows "Database upgrade needed" (administrators can still approve in **Manage users**) and a locked account that signs in again still sends an email as before.
 
+When a member picks who they are in the tree, every active administrator, elder and editor (except that member) gets one email that links to the home page, where they approve it. Changing the choice while it waits sends no further email. `ADMIN_NOTIFICATION_EMAIL` does not apply to this email.
+
 To enable email notifications on Vercel, configure `APP_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, and `RESEND_FROM_EMAIL`. `ADMIN_NOTIFICATION_EMAIL` is optional; when omitted, the system uses the email addresses of active administrators. Secret/service-role keys can bypass Row Level Security (RLS), so store them only on the server and never put them in source code, the browser, or Git. See the [Supabase API keys guide](https://supabase.com/docs/guides/getting-started/api-keys).
 
 ## Sign in with Google and Facebook

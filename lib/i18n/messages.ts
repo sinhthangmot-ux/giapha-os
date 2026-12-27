@@ -530,6 +530,10 @@ export const messages = {
     linkRequestApprove: 'Duyệt',
     linkRequestReject: 'Từ chối',
     linkRequestChanged: 'Yêu cầu này đã thay đổi hoặc đã được xử lý.',
+    linkRequestEmailSubject: 'Chờ duyệt: {user} nhận là {person}',
+    linkRequestEmailIntro:
+      'Mở trang chủ gia phả để duyệt hoặc từ chối. Nếu không còn thấy yêu cầu thì đã có người khác xử lý.',
+    linkRequestEmailButton: 'Mở trang duyệt',
     viewMyProfileOnTree: 'Xem trên cây',
     lineageOrder: 'Thứ tự gia phả',
     backupRestore: 'Sao lưu & Phục hồi',
@@ -2137,6 +2141,10 @@ export const messages = {
     linkRequestApprove: 'Approve',
     linkRequestReject: 'Reject',
     linkRequestChanged: 'This request has changed or was already handled.',
+    linkRequestEmailSubject: 'To approve: {user} says they are {person}',
+    linkRequestEmailIntro:
+      'Open the home page of the family tree to approve or reject. If the request is gone, someone else has handled it.',
+    linkRequestEmailButton: 'Open the approval page',
     viewMyProfileOnTree: 'View on tree',
     lineageOrder: 'Lineage order',
     backupRestore: 'Backup & restore',
