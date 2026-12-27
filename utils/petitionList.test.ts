@@ -40,7 +40,7 @@ test('lays the living family out as in a handwritten petition', () => {
     p('Cháu rể', 'male'),
     p('Ngoại trai', 'male', 1),
     p('Chắt nội', 'female', 1),
-    p('Con của Nội gái', 'male', 1),
+    p('Con của Nội gái', 'female', 1),
     p('Con của Ngoại trai', 'male', 1)
   ]
   const rels = [
@@ -93,7 +93,8 @@ test('lays the living family out as in a handwritten petition', () => {
       depth: 3,
       side: 'outer',
       groups: [
-        { role: 'male', names: ['Con của Nội gái', 'Con của Ngoại trai'] }
+        // By branch, not sons first.
+        { role: 'blood', names: ['Con của Nội gái', 'Con của Ngoại trai'] }
       ]
     }
   ]

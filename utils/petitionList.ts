@@ -22,8 +22,11 @@ interface RelRow {
   created_at?: string | null
 }
 
-/** Son/daughter of the family, or someone who married in (wife/husband). */
-export type PetitionRole = 'male' | 'female' | 'wife' | 'husband'
+/**
+ * Son/daughter of the family, either of them by seniority alone (blood), or
+ * someone who married in (wife/husband).
+ */
+export type PetitionRole = 'blood' | 'male' | 'female' | 'wife' | 'husband'
 
 export interface PetitionSection {
   /** 0 = the person's own spouse, 1 = children, 2 = grandchildren, … */
@@ -34,7 +37,13 @@ export interface PetitionSection {
 }
 
 const ROLES: PetitionRole[] = ['male', 'wife', 'female', 'husband']
-const DEEP_ROLES: PetitionRole[] = ['male', 'female', 'husband', 'wife']
+const DEEP_ROLES: PetitionRole[] = [
+  'blood',
+  'male',
+  'female',
+  'husband',
+  'wife'
+]
 
 /**
  * The living family of one person, laid out the way it is written into a
@@ -98,17 +107,25 @@ export function petitionList<P extends PetitionPerson>(
   levels.forEach((members, depth) => {
     for (const side of depth < 2 ? [null] : (['inner', 'outer'] as const)) {
       const names: Record<PetitionRole, string[]> = {
+        blood: [],
         male: [],
         female: [],
         wife: [],
         husband: []
       }
+      // Ngoại great-grandchildren and below: one list in branch order (the
+      // elder parent's children first), sons and daughters together.
+      const bySeniority = depth > 2 && side === 'outer'
       for (const { person, inner } of members) {
         if (side && inner !== (side === 'inner')) continue
         if (depth > 0 && !person.is_deceased)
-          names[person.gender === 'female' ? 'female' : 'male'].push(
-            person.full_name
-          )
+          names[
+            bySeniority
+              ? 'blood'
+              : person.gender === 'female'
+                ? 'female'
+                : 'male'
+          ].push(person.full_name)
         for (const s of [...(spousesOf.get(person.id) ?? [])].sort(
           compareSpouses
         )) {

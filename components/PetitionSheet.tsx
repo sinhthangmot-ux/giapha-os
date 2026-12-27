@@ -1,13 +1,16 @@
 import type { TranslationKey } from '@/lib/i18n/messages'
 import type { PetitionRole, PetitionSection } from '@/utils/petitionList'
 
-const CHILD_LABELS: Record<PetitionRole, TranslationKey> = {
+// 'blood' only appears from great-grandchildren down, without a label.
+type LabelledRole = Exclude<PetitionRole, 'blood'>
+
+const CHILD_LABELS: Record<LabelledRole, TranslationKey> = {
   male: 'petitionSons',
   wife: 'petitionDaughtersInLaw',
   female: 'petitionDaughters',
   husband: 'petitionSonsInLaw'
 }
-const GRANDCHILD_NOTES: Record<PetitionRole, TranslationKey> = {
+const GRANDCHILD_NOTES: Record<LabelledRole, TranslationKey> = {
   male: 'petitionGrandson',
   female: 'petitionGranddaughter',
   wife: 'petitionGrandDaughterInLaw',
@@ -29,7 +32,7 @@ export default function PetitionSheet({
         title:
           depth === 0
             ? t(g.role === 'wife' ? 'petitionWife' : 'petitionHusband')
-            : t(CHILD_LABELS[g.role]),
+            : t(CHILD_LABELS[g.role as LabelledRole]),
         groups: [{ note: null as string | null, names: g.names }]
       }))
     const inner = side === 'inner'
@@ -47,7 +50,7 @@ export default function PetitionSheet({
         groups: groups.map((g) => ({
           note:
             depth === 2
-              ? t(GRANDCHILD_NOTES[g.role])
+              ? t(GRANDCHILD_NOTES[g.role as LabelledRole])
               : g.role === 'wife'
                 ? t('petitionInLawWife')
                 : g.role === 'husband'
