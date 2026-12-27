@@ -181,7 +181,8 @@ export async function toggleUserStatus(
   return { success: true }
 }
 
-// Sets the signed-in user's display name and the person they are in the tree.
+// Sets the signed-in user's display name and the person they are in the tree
+// (for anyone but an admin, a new person waits for approval).
 // The database function also checks the caller, so this is not the only guard.
 export async function updateMyProfile(
   displayName: string,
@@ -207,6 +208,41 @@ export async function updateMyProfile(
   }
 
   revalidatePath('/dashboard', 'layout')
+  return { success: true }
+}
+
+// An admin, elder or editor confirms who another account is in the tree. The
+// database function checks the caller.
+export async function decideLinkRequest(
+  userId: string,
+  personId: string,
+  approve: boolean
+): Promise<UserAdminResult> {
+  const [supabase, { t }] = await Promise.all([
+    getSupabase(),
+    getServerTranslations()
+  ])
+  const { error } = await supabase.rpc('decide_link_request', {
+    target_user_id: userId,
+    expected_person_id: personId,
+    approve
+  })
+
+  revalidatePath('/dashboard', 'layout')
+  if (error) {
+    console.error('Failed to decide link request:', error)
+    return {
+      error: t(
+        error.code === '23505'
+          ? 'profilePersonTaken'
+          : error.code === 'P0002'
+            ? 'linkRequestChanged'
+            : error.code === '42501'
+              ? 'userAdminAccessDenied'
+              : 'profileSaveError'
+      )
+    }
+  }
   return { success: true }
 }
 

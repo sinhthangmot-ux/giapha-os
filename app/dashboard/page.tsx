@@ -19,7 +19,9 @@ import {
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
+import LinkRequests from '@/components/LinkRequests'
 import { getServerTranslations } from '@/lib/i18n/server'
+import type { LinkRequest } from '@/types'
 import { getTodayLunar, vnToday } from '@/utils/dateHelpers'
 import { eventTitle } from '@/utils/eventCardLabels'
 import {
@@ -30,7 +32,7 @@ import {
 } from '@/utils/eventHelpers'
 import { EVENT_PERSON_COLUMNS, EVENT_PERSON_FILTER } from '@/utils/eventPersons'
 import { fetchAllRowsOrThrow } from '@/utils/supabase/fetchAll'
-import { getIsAdmin, getSupabase } from '@/utils/supabase/queries'
+import { getIsAdmin, getProfile, getSupabase } from '@/utils/supabase/queries'
 
 /* ── Event type helpers ───────────────────────────────────────────── */
 const eventTypeConfig = {
@@ -58,14 +60,22 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function DashboardLaunchpad() {
-  const [{ t }, isAdmin, supabase] = await Promise.all([
+  const [{ t }, isAdmin, profile, supabase] = await Promise.all([
     getServerTranslations(),
     getIsAdmin(),
+    getProfile(),
     getSupabase()
   ])
 
   /* ── Fetch events data ────────────────────────────────────────── */
-  const [{ data: persons }, { data: customEvents }] = await Promise.all([
+  const canApproveLinks =
+    profile?.is_active &&
+    (profile.role !== 'member' || profile.is_elder === true)
+  const [
+    { data: persons },
+    { data: customEvents },
+    { data: linkRequests, error: linkError }
+  ] = await Promise.all([
     fetchAllRowsOrThrow((from, to) =>
       supabase
         .from('persons')
@@ -81,8 +91,12 @@ export default async function DashboardLaunchpad() {
         .select('*')
         .order('id')
         .range(from, to)
-    )
+    ),
+    canApproveLinks
+      ? supabase.rpc('list_link_requests')
+      : { data: [], error: null }
   ])
+  if (linkError) console.error('Cannot load link requests:', linkError.message)
 
   const allEvents = computeEvents(persons ?? [], customEvents ?? [], vnToday())
   const upcomingEvents = filterVisibleEvents(allEvents).filter(
@@ -166,6 +180,8 @@ export default async function DashboardLaunchpad() {
 
   return (
     <main className='mx-auto flex w-full max-w-7xl flex-1 flex-col p-4 sm:p-5'>
+      <LinkRequests requests={(linkRequests ?? []) as LinkRequest[]} />
+
       {/* ── Today's Date & Upcoming Events ─────────────────── */}
       <section className='group relative mb-3 block overflow-hidden rounded-3xl border border-stone-200/60 bg-white transition-colors duration-300 focus-within:border-stone-400 hover:border-stone-400'>
         {/* Subtle background flair */}

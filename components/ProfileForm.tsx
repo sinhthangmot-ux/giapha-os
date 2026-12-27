@@ -16,10 +16,15 @@ const MAX_OPTIONS = 50
 export default function ProfileForm({
   initialName,
   initialPersonId,
+  approvedPersonId,
+  isAdmin,
   persons
 }: {
   initialName: string
+  /** The person asked for, or the approved one. */
   initialPersonId: string | null
+  approvedPersonId: string | null
+  isAdmin: boolean
   persons: PersonOption[]
 }) {
   const { t } = useI18n()
@@ -30,6 +35,10 @@ export default function ProfileForm({
     null
   )
   const [pending, startTransition] = useTransition()
+
+  // Anyone but an admin asks for a person; removing the link needs nobody.
+  const needsApproval =
+    !isAdmin && personId !== '' && personId !== approvedPersonId
 
   const options = useMemo(() => {
     const q = filter.trim().toLowerCase()
@@ -50,7 +59,10 @@ export default function ProfileForm({
       setMessage(
         res.error
           ? { ok: false, text: res.error }
-          : { ok: true, text: t('profileSaved') }
+          : {
+              ok: true,
+              text: t(needsApproval ? 'linkRequestSent' : 'profileSaved')
+            }
       )
     })
   }
@@ -99,6 +111,15 @@ export default function ProfileForm({
             </option>
           ))}
         </select>
+        {needsApproval && (
+          <p className='mt-2 text-sm text-amber-700'>
+            {t(
+              personId === initialPersonId
+                ? 'linkRequestWaiting'
+                : 'linkRequestNeeded'
+            )}
+          </p>
+        )}
         {personId && (
           <Link
             href={`/dashboard/members/${personId}`}
