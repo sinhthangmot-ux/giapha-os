@@ -136,6 +136,8 @@ export const messages = {
       'Số lượng thẻ thành viên trong ảnh vượt quá giới hạn cho phép ({count}).',
     invalidGalleryTag: 'Thẻ thành viên trong ảnh không hợp lệ.',
     invalidEvent: 'Sự kiện không hợp lệ.',
+    invalidRitualData:
+      'Số xuất, phân công xôi hộc hoặc tiến cúng trong file không hợp lệ.',
     invalidEventId: 'ID sự kiện không hợp lệ.',
     duplicateEventId: 'File chứa ID sự kiện bị trùng: {id}.',
     invalidEventName: 'Tên sự kiện không hợp lệ.',
@@ -1351,9 +1353,17 @@ export const messages = {
     ritualLink: 'Phân công và tiến cúng',
     petitionTitle: 'Danh sách ghi sớ',
     petitionDescription:
-      'Chọn người được cúng để in tên vợ chồng, con, cháu, chắt còn sống, chép vào sớ.',
+      'Chọn người được cúng để in tên vợ chồng, con, cháu, chắt còn sống, chép vào sớ. Trang thứ hai là chân linh những người đã mất trong gia phả.',
     petitionPick: 'Người được cúng',
-    petitionHeading: 'Con cháu của {name}',
+    petitionHeading: 'Con cháu của cụ {name}',
+    petitionSouls: 'Chân linh',
+    petitionSoulsNoGeneration: 'Chưa rõ đời',
+    petitionDeathDay: 'giỗ {date} âm lịch',
+    petitionShare: 'Chia sẻ Zalo, Messenger…',
+    petitionShareAgain: 'Ảnh đã sẵn sàng. Bấm nút chia sẻ lần nữa để gửi.',
+    petitionShareSaved:
+      'Đã tải ảnh về máy. Kéo ảnh vào Zalo hoặc Messenger để gửi.',
+    petitionShareFailed: 'Chưa tạo được ảnh để chia sẻ. Hãy thử lại.',
     petitionEmpty:
       'Người này chưa có vợ chồng hay con cháu còn sống trong gia phả.',
     petitionWife: 'Vợ',
@@ -1717,6 +1727,7 @@ export const messages = {
       'The number of member tags in photos exceeds the allowed limit ({count}).',
     invalidGalleryTag: 'Invalid member tag in a photo.',
     invalidEvent: 'Invalid event.',
+    invalidRitualData: 'Invalid portions, duties or offerings in the file.',
     invalidEventId: 'Invalid event ID.',
     duplicateEventId: 'Duplicate event ID in the file: {id}.',
     invalidEventName: 'Invalid event name.',
@@ -2942,9 +2953,17 @@ export const messages = {
     ritualLink: 'Duties and offerings',
     petitionTitle: 'Names for a petition',
     petitionDescription:
-      'Choose who the ceremony is for to print the living spouse, children and descendants, ready to copy into the petition.',
+      'Choose who the ceremony is for to print the living spouse, children and descendants, ready to copy into the petition. The second page lists everyone in the tree who has died.',
     petitionPick: 'Ceremony for',
     petitionHeading: 'Family of {name}',
+    petitionSouls: 'Souls of the departed',
+    petitionSoulsNoGeneration: 'Generation unknown',
+    petitionDeathDay: 'anniversary {date} lunar',
+    petitionShare: 'Share to Zalo, Messenger…',
+    petitionShareAgain: 'The pictures are ready. Tap share again to send them.',
+    petitionShareSaved:
+      'Pictures downloaded. Drag them into Zalo or Messenger to send.',
+    petitionShareFailed: 'Could not make the pictures. Please try again.',
     petitionEmpty:
       'This person has no living spouse or descendants in the tree.',
     petitionWife: 'Wife',

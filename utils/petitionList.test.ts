@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test'
 
 import {
+  deceasedByGeneration,
   leadCount,
   petitionList,
   printSize,
@@ -145,4 +146,23 @@ test('columns are balanced and the size keeps them on one page', () => {
   expect(printSize(10)).toBe(13)
   expect(printSize(62)).toBe(10)
   expect(printSize(500)).toBe(7)
+})
+
+test('the departed are listed by generation, elders first', () => {
+  const dead = (id: string, generation: number | null, order: number) => ({
+    ...p(id, 'male', order, true),
+    generation
+  })
+  const list = deceasedByGeneration([
+    dead('Không rõ', null, 1),
+    dead('Em', 9, 2),
+    dead('Anh', 9, 1),
+    dead('Cụ', 7, 1),
+    { ...p('Còn sống', 'male'), generation: 7 }
+  ])
+  expect(list.map((g) => [g.generation, g.members.map((m) => m.id)])).toEqual([
+    [7, ['Cụ']],
+    [9, ['Anh', 'Em']],
+    [null, ['Không rõ']]
+  ])
 })

@@ -32,14 +32,14 @@ export default function PetitionSheet({
   t: (key: TranslationKey, params?: Record<string, string | number>) => string
 }) {
   // One block per heading: spouse and children have one for each role.
-  const blocks = sections.flatMap(({ depth, side, groups }) => {
+  const blocks = sections.flatMap<SheetBlock>(({ depth, side, groups }) => {
     if (depth < 2)
       return groups.map((g) => ({
         title:
           depth === 0
             ? t(g.role === 'wife' ? 'petitionWife' : 'petitionHusband')
             : t(CHILD_LABELS[g.role as LabelledRole]),
-        groups: [{ note: null as string | null, names: g.names }]
+        groups: [{ note: null, names: g.names }]
       }))
     const inner = side === 'inner'
     const title =
@@ -68,6 +68,16 @@ export default function PetitionSheet({
     ]
   })
 
+  return <SheetColumns blocks={blocks} />
+}
+
+interface SheetBlock {
+  title: string
+  groups: { note: string | null; names: string[] }[]
+}
+
+/** Headings with their names in two columns, sized to print on one page. */
+export function SheetColumns({ blocks }: { blocks: SheetBlock[] }) {
   // Pieces that are never cut: a heading with its first names, then each
   // remaining group. Real columns, because Safari ignores CSS columns in print.
   const pieces = blocks.flatMap((b) => {

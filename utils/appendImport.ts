@@ -43,6 +43,9 @@ export function remapImportIds(
   const personIds = new Map<string, string>()
   for (const person of payload.persons) personIds.set(person.id, freshId())
   const personId = (id: string) => personIds.get(id) ?? id
+  const eventIds = new Map<string, string>()
+  for (const event of payload.custom_events ?? [])
+    eventIds.set(event.id, freshId())
 
   return {
     version: payload.version,
@@ -71,8 +74,34 @@ export function remapImportIds(
       ? {
           custom_events: payload.custom_events.map((event) => ({
             ...event,
-            id: freshId()
+            id: eventIds.get(event.id)!
           }))
+        }
+      : {}),
+    // Rows of an event or member not in the file must not attach to the
+    // current tree's own.
+    ...(payload.event_duties
+      ? {
+          event_duties: payload.event_duties
+            .filter(
+              (d) => eventIds.has(d.event_id) && personIds.has(d.person_id)
+            )
+            .map((d) => ({
+              ...d,
+              event_id: eventIds.get(d.event_id)!,
+              person_id: personIds.get(d.person_id)!
+            }))
+        }
+      : {}),
+    ...(payload.event_offerings
+      ? {
+          event_offerings: payload.event_offerings
+            .filter((o) => eventIds.has(o.event_id))
+            .map((o) => ({
+              ...o,
+              event_id: eventIds.get(o.event_id)!,
+              person_id: (o.person_id && personIds.get(o.person_id)) || null
+            }))
         }
       : {})
   }

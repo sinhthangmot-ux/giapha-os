@@ -16,6 +16,8 @@ import {
   validateImportPayload,
   type BackupPayload,
   type CustomEventExport,
+  type EventDutyExport,
+  type EventOfferingExport,
   type GalleryTagExport,
   type ImportPayload,
   type PersonDetailsPrivateExport,
@@ -71,6 +73,8 @@ export async function exportData(
   let allRels: RelationshipExport[] = []
   let allPrivateDetails: PersonDetailsPrivateExport[] = []
   let allCustomEvents: CustomEventExport[] = []
+  let allDuties: EventDutyExport[] = []
+  let allOfferings: EventOfferingExport[] = []
 
   try {
     // '*' also works on databases without the burial_place column yet.
@@ -93,6 +97,17 @@ export async function exportData(
     allCustomEvents = (
       await fetchAll<CustomEventExport>('custom_events', '*', 'event_date')
     ).map(toCustomEventExport)
+    // A failure here stops the export: a backup must not silently lack them.
+    allDuties = await fetchAll<EventDutyExport>(
+      'event_duties',
+      'event_id, year, person_id, cycle, mode, done, created_at',
+      'created_at'
+    )
+    allOfferings = await fetchAll<EventOfferingExport>(
+      'event_offerings',
+      'event_id, year, person_id, donor_name, amount, in_kind, note, created_at',
+      'created_at'
+    )
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : String(error)
     return { error: t('loadDataError', { error: message }) }
@@ -139,7 +154,21 @@ export async function exportData(
     relationships: exportRels,
     person_details_private: exportPrivateDetails,
     custom_events: exportCustomEvents,
-    gallery_item_persons: exportGalleryTags
+    gallery_item_persons: exportGalleryTags,
+    event_duties: allDuties.filter((d) => exportedIds.has(d.person_id)),
+    // Events are exported in full, so a donor outside the branch stays by name.
+    event_offerings: allOfferings.map((o) =>
+      o.person_id && !exportedIds.has(o.person_id)
+        ? {
+            ...o,
+            person_id: null,
+            donor_name:
+              o.donor_name ??
+              allPersons.find((p) => p.id === o.person_id)?.full_name ??
+              null
+          }
+        : o
+    )
   }
 }
 

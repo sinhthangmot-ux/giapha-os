@@ -383,7 +383,7 @@ describe('gallery tags in backups', () => {
     }
     const exported = await exportData()
     if ('error' in exported) throw new Error(exported.error)
-    expect(exported.version).toBe(6)
+    expect(exported.version).toBe(7)
     // B is not in the file: its tag is not exported.
     expect(exported.gallery_item_persons).toEqual([tags[0]])
 
@@ -428,7 +428,7 @@ describe('gallery tags in backups', () => {
       return { data: [] }
     }
     const exported = await exportData()
-    expect(exported).toMatchObject({ version: 6, gallery_item_persons: [] })
+    expect(exported).toMatchObject({ version: 7, gallery_item_persons: [] })
   })
 })
 

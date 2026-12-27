@@ -238,7 +238,9 @@ export default function DataImportExport({
         relationships: payload.relationships,
         person_details_private: payload.person_details_private,
         custom_events: payload.custom_events,
-        gallery_item_persons: payload.gallery_item_persons
+        gallery_item_persons: payload.gallery_item_persons,
+        event_duties: payload.event_duties,
+        event_offerings: payload.event_offerings
       })
 
       if ('error' in result) {
