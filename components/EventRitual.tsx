@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { useUser } from '@/components/UserProvider'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { rotation, suggestDuties, type DinhLite } from '@/utils/dutyRotation'
+import { dutyNeeds } from '@/utils/ritualSummary'
 
 interface Person extends DinhLite {
   gender: string
@@ -47,6 +48,7 @@ export default function EventRitual({
     event_date: string
     location: string | null
     portions: number | null
+    pay_portions: number | null
     has_offerings: boolean | null
   }
   year: number
@@ -75,7 +77,11 @@ export default function EventRitual({
   const onEvent = new Set(duties.map((d) => d.person_id))
   const { cycle, candidates } = rotation(dinh, allDuties)
   const open = candidates.filter((p) => !onEvent.has(p.id))
-  const missing = Math.max(0, portions - duties.length)
+  const { cook, pay } = dutyNeeds(event, duties)
+  const missing = cook.missing + pay.missing
+  // The nth man added: cooked portions are filled first, then the paid ones.
+  const modeFor = (n: number) =>
+    n >= cook.missing && n < missing ? 'pay' : 'cook'
 
   const run = async (
     job: PromiseLike<{ error: { message: string } | null }>
@@ -94,13 +100,14 @@ export default function EventRitual({
         event_id: event.id,
         year,
         person_id: personId,
-        cycle: c
+        cycle: c,
+        mode: modeFor(0)
       })
     )
 
   const suggest = () => {
     const rows = suggestDuties(dinh, allDuties, missing, new Set(onEvent)).map(
-      (d) => ({ event_id: event.id, year, ...d })
+      (d, i) => ({ event_id: event.id, year, ...d, mode: modeFor(i) })
     )
     if (rows.length > 0) run(supabase.from('event_duties').insert(rows))
   }
@@ -160,6 +167,10 @@ export default function EventRitual({
           <h2 className='text-lg font-semibold text-stone-800'>
             {t('dutyTitle')} ({duties.length}/{portions})
           </h2>
+          <p className='text-sm font-medium text-stone-700'>
+            {t('dutyCook')} {cook.have}/{cook.need} · {t('dutyPay')} {pay.have}/
+            {pay.need}
+          </p>
           <p className='text-sm text-stone-500'>
             {t('dutyHint', { count: dinh.length })}
           </p>
@@ -225,7 +236,7 @@ export default function EventRitual({
           </ul>
           {missing > 0 && (
             <p className='text-sm font-medium text-amber-700'>
-              {t('dutyMissing', { count: missing })}
+              {t('dutyMissing', { cook: cook.missing, pay: pay.missing })}
             </p>
           )}
           {canManageClan && (

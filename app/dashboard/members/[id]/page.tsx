@@ -87,6 +87,11 @@ export default async function MemberDetailPage({ params }: PageProps) {
             className='btn flex flex-1 items-center justify-center gap-2 sm:flex-none'
           />
           <PrintButton title={memberPrintTitle(person)} />
+          <Link
+            href={`/dashboard/petition?person=${id}`}
+            className='btn flex-1 sm:flex-none'>
+            {t('petitionTitle')}
+          </Link>
           {canEdit && (
             <>
               <Link

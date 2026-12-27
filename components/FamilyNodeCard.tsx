@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { memo } from 'react'
 
 import { GenerationSeal } from '@/components/CardMarks'
+import FitName from '@/components/FitName'
 import { useAvatarUrl } from '@/context/AvatarUrlContext'
 import { useMemberListView } from '@/context/useMemberListView'
 import { useI18n } from '@/lib/i18n/useI18n'
@@ -116,17 +117,17 @@ function FamilyNodeCard({
         {onClickName ? (
           <button
             type='button'
-            className='relative z-30 cursor-pointer truncate text-left text-sm leading-tight font-semibold hover:underline'
+            className='relative z-30 block w-full cursor-pointer text-left text-sm leading-tight font-semibold hover:underline'
             onClick={(e) => {
               e.stopPropagation()
               e.preventDefault()
               onClickName(e)
             }}>
-            {person.full_name}
+            <FitName sealed name={person.full_name} />
           </button>
         ) : (
           <div className='truncate text-sm leading-tight font-semibold'>
-            {person.full_name}
+            <FitName sealed name={person.full_name} />
           </div>
         )}
         <div className='flex justify-between gap-1 text-xs leading-tight opacity-90'>

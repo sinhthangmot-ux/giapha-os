@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 
-import { ritualYears, summarizeRituals } from './ritualSummary'
+import { dutyNeeds, ritualYears, summarizeRituals } from './ritualSummary'
 
 const ev = (
   id: string,
@@ -13,6 +13,7 @@ const ev = (
   event_date,
   location: null,
   portions,
+  pay_portions: 1,
   has_offerings: true,
   recurrence
 })
@@ -60,15 +61,12 @@ test('a yearly event keeps a separate list per year, newest first', () => {
   )
   expect(rows.map((r) => r.year)).toEqual([2026, 2025])
   expect(rows[0]).toMatchObject({
-    cooks: 1,
-    pays: 1,
-    missing: 0,
+    needs: { cook: { have: 1, missing: 0 }, pay: { have: 1, missing: 0 } },
     offeringTotal: 500000
   })
   expect(rows[1]).toMatchObject({
-    cooks: 1,
     done: 1,
-    missing: 1,
+    needs: { cook: { have: 1, missing: 0 }, pay: { have: 0, missing: 1 } },
     offeringTotal: 250000
   })
 })
@@ -78,4 +76,16 @@ test('a yearly event with no list yet still shows the current year; a one-off on
     ritualYears(ev('a', '2020-03-10', 1, 'yearly_solar'), [], 2026)
   ).toEqual([2026])
   expect(ritualYears(ev('b', '2024-03-10', 1), [], 2026)).toEqual([2024])
+})
+
+test('extra cooks do not hide a missing paid portion', () => {
+  expect(
+    dutyNeeds({ portions: 5, pay_portions: 2 }, [
+      ...Array(4).fill({ mode: 'cook' }),
+      { mode: 'pay' }
+    ])
+  ).toEqual({
+    cook: { have: 4, need: 3, missing: 0 },
+    pay: { have: 1, need: 2, missing: 1 }
+  })
 })

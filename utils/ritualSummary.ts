@@ -4,6 +4,7 @@ export interface RitualEvent {
   event_date: string
   location: string | null
   portions: number | null
+  pay_portions: number | null
   has_offerings: boolean | null
   recurrence?: string | null
 }
@@ -23,15 +24,34 @@ export interface RitualOffering {
   in_kind: string | null
 }
 
+export interface DutyNeeds {
+  cook: { have: number; need: number; missing: number }
+  pay: { have: number; need: number; missing: number }
+}
+
+/** Portions to cook and to pay for: how many are set, assigned and missing. */
+export function dutyNeeds(
+  event: Pick<RitualEvent, 'portions' | 'pay_portions'>,
+  duties: { mode: 'cook' | 'pay' }[]
+): DutyNeeds {
+  const payNeed = event.pay_portions ?? 0
+  const side = (mode: 'cook' | 'pay', need: number) => {
+    const have = duties.filter((d) => d.mode === mode).length
+    return { have, need, missing: Math.max(0, need - have) }
+  }
+  return {
+    cook: side('cook', (event.portions ?? 0) - payNeed),
+    pay: side('pay', payNeed)
+  }
+}
+
 export interface RitualRow {
   event: RitualEvent
   year: number
   duties: RitualDuty[]
   offerings: RitualOffering[]
-  cooks: number
-  pays: number
   done: number
-  missing: number
+  needs: DutyNeeds
   offeringTotal: number
 }
 
@@ -75,10 +95,8 @@ export function summarizeRituals(
         year,
         duties: dy,
         offerings: oy,
-        cooks: dy.filter((x) => x.mode === 'cook').length,
-        pays: dy.filter((x) => x.mode === 'pay').length,
         done: dy.filter((x) => x.done).length,
-        missing: Math.max(0, (event.portions ?? 0) - dy.length),
+        needs: dutyNeeds(event, dy),
         offeringTotal: oy.reduce((s, x) => s + Number(x.amount), 0)
       })
     }

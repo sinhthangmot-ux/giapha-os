@@ -5,6 +5,7 @@ import { ChevronDown, ChevronRight } from 'lucide-react'
 import Image from 'next/image'
 import { memo, useMemo, useState } from 'react'
 
+import FitName from '@/components/FitName'
 import { useAvatarUrl } from '@/context/AvatarUrlContext'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { Person, Relationship } from '@/types'
@@ -123,7 +124,7 @@ function NodeCard({
           {ctx.showAvatar && <NodeAvatar person={person} />}
           <div className='flex min-w-0 flex-1 flex-col'>
             <span className='mb-0.5 truncate text-sm leading-tight font-medium text-stone-900 transition-colors group-hover/card:text-amber-700'>
-              {person.full_name}
+              <FitName name={person.full_name} />
             </span>
             <span className='flex items-center gap-1 truncate text-sm font-medium text-stone-500'>
               <svg
