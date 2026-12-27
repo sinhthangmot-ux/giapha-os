@@ -7,10 +7,13 @@ import {
   FileImage,
   FileText,
   Loader2,
+  PenLine,
   X
 } from 'lucide-react'
+import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 
+import { useMemberListView } from '@/context/useMemberListView'
 import { usePopupMenu } from '@/hooks/usePopupMenu'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { noticeAria } from '@/utils/a11y'
@@ -63,6 +66,7 @@ export default function ExportButton({
   const [error, setError] = useState<string | null>(null)
   const [pdfFormat, setPdfFormat] = useState<PdfPageFormat>(readSavedPdfFormat)
   const { t } = useI18n()
+  const { rootId } = useMemberListView()
   const {
     isOpen: showMenu,
     close: closeMenu,
@@ -377,6 +381,17 @@ export default function ExportButton({
                     : t('saveAsPdfA3')}
               </button>
             ))}
+            <Link
+              href={
+                rootId
+                  ? `/dashboard/petition?person=${rootId}`
+                  : '/dashboard/petition'
+              }
+              onClick={closeMenu}
+              className='mt-1 flex w-full items-center gap-3 border-t border-stone-200/60 px-4 py-2.5 text-left text-sm font-medium text-stone-700 transition-colors hover:bg-amber-50 hover:text-amber-700'>
+              <PenLine className='size-4 shrink-0' />
+              {t('petitionTitle')}
+            </Link>
           </m.div>
         )}
       </AnimatePresence>
