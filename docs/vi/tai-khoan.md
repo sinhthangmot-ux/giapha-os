@@ -20,6 +20,8 @@ Khoá một tài khoản ở **Quản lý người dùng** cũng thu hồi liên
 
 Tài khoản bị khoá không còn ở trạng thái chờ duyệt: đăng nhập lại không tạo yêu cầu duyệt mới và admin không nhận thêm email. Liên kết duyệt kiểm tra và kích hoạt tài khoản trong một giao dịch của database, nên khoá tài khoản trong lúc trang duyệt đang mở (kể cả đúng lúc bấm "Xác nhận duyệt") thì tài khoản vẫn bị khoá. Cần migration `20261031180000_lock_blocks_approval.sql`; khi chưa chạy, liên kết duyệt báo "Cần nâng cấp database" (admin vẫn duyệt được ở **Quản lý người dùng**) và tài khoản bị khoá đăng nhập lại vẫn gửi email như trước.
 
+Khi một thành viên chọn "tôi là ai" trong gia phả, mọi admin, bô lão và người biên tập đang hoạt động (trừ chính người đó) nhận một email dẫn tới trang chủ để duyệt. Đổi lựa chọn trong lúc còn chờ duyệt không gửi thêm email. `ADMIN_NOTIFICATION_EMAIL` không áp dụng cho email này.
+
 Để bật email thông báo trên Vercel, khai báo `APP_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY` và `RESEND_FROM_EMAIL`. `ADMIN_NOTIFICATION_EMAIL` là tuỳ chọn; nếu không khai báo, hệ thống sẽ tự lấy email từ các tài khoản admin đang hoạt động. Secret key/service role key có thể bỏ qua Row Level Security (RLS), vì vậy chỉ được lưu ở server và không được đưa vào source code, trình duyệt hoặc Git. Xem thêm [hướng dẫn API keys của Supabase](https://supabase.com/docs/guides/getting-started/api-keys).
 
 ## Đăng nhập bằng Google và Facebook

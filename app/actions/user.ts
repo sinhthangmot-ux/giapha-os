@@ -4,7 +4,10 @@ import { revalidatePath } from 'next/cache'
 
 import { getServerTranslations } from '@/lib/i18n/server'
 import { UserRole } from '@/types'
-import { notifyAdminIfPending } from '@/utils/approval-notification'
+import {
+  notifyAdminIfPending,
+  notifyApproversOfLinkRequest
+} from '@/utils/approval-notification'
 import {
   getIsAdmin,
   getProfile,
@@ -192,6 +195,11 @@ export async function updateMyProfile(
   if (!user) return { error: t('userAdminAccessDenied') }
 
   const supabase = await getSupabase()
+  const { data: before } = await supabase
+    .from('profiles')
+    .select('requested_person_id')
+    .eq('id', user.id)
+    .maybeSingle()
   const { error } = await supabase.rpc('set_profile_link', {
     target_user_id: user.id,
     new_display_name: displayName,
@@ -204,6 +212,16 @@ export async function updateMyProfile(
       error: t(
         error.code === '23505' ? 'profilePersonTaken' : 'profileSaveError'
       )
+    }
+  }
+
+  // One email per open request: saving again or picking someone else while it
+  // waits sends nothing. A failed email never fails the save.
+  if (personId && !before?.requested_person_id) {
+    try {
+      await notifyApproversOfLinkRequest(user)
+    } catch (notifyError) {
+      console.error('Cannot notify approvers of a link request:', notifyError)
     }
   }
 

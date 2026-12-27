@@ -50,6 +50,18 @@ function getConfiguredAdminEmails() {
     .filter(Boolean)
 }
 
+async function getAccountEmails(
+  supabase: ReturnType<typeof getAdminSupabase>,
+  accounts: { id: string }[] | null
+) {
+  const users = await Promise.all(
+    (accounts || []).map(({ id }) => supabase.auth.admin.getUserById(id))
+  )
+  return users
+    .map(({ data }) => data.user?.email)
+    .filter((email): email is string => Boolean(email))
+}
+
 async function getAdminEmails(supabase: ReturnType<typeof getAdminSupabase>) {
   const configuredEmails = getConfiguredAdminEmails()
   if (configuredEmails.length > 0) return configuredEmails
@@ -65,13 +77,7 @@ async function getAdminEmails(supabase: ReturnType<typeof getAdminSupabase>) {
     return []
   }
 
-  const adminUsers = await Promise.all(
-    (admins || []).map(({ id }) => supabase.auth.admin.getUserById(id))
-  )
-
-  return adminUsers
-    .map(({ data }) => data.user?.email)
-    .filter((email): email is string => Boolean(email))
+  return getAccountEmails(supabase, admins)
 }
 
 // Mails the administrators when a signed-in user still waits for approval:
@@ -252,5 +258,102 @@ export async function notifyAdminOfPendingUser({
     )
   }
 
+  return { sent: true, configured: true }
+}
+
+// Mails everyone who may approve who an account is in the tree: the same people
+// as public.can_approve_links(), minus the member who asks.
+export async function notifyApproversOfLinkRequest(
+  user: SignedInUser
+): Promise<NotificationResult> {
+  const apiKey = process.env.RESEND_API_KEY
+  const from = process.env.RESEND_FROM_EMAIL
+  const appUrl = parseSiteOrigin(process.env.APP_URL)
+  if (!apiKey || !from || !appUrl) {
+    console.warn(
+      'Link-request email is not configured. Set RESEND_API_KEY, RESEND_FROM_EMAIL, and APP_URL.'
+    )
+    return { sent: false, configured: false, reason: 'missing_configuration' }
+  }
+
+  const supabase = getAdminSupabase()
+  const { data: profile, error: profileError } = await supabase
+    .from('profiles')
+    .select('display_name, requested_person_id')
+    .eq('id', user.id)
+    .maybeSingle()
+  if (profileError) throw profileError
+  // An administrator links directly and leaves no request.
+  if (!profile?.requested_person_id) {
+    return { sent: false, configured: true, reason: 'not_pending' }
+  }
+
+  const [person, approvers] = await Promise.all([
+    supabase
+      .from('persons')
+      .select('full_name')
+      .eq('id', profile.requested_person_id)
+      .single(),
+    supabase
+      .from('profiles')
+      .select('id')
+      .eq('is_active', true)
+      .or('role.in.(admin,editor),is_elder.eq.true')
+      .neq('id', user.id)
+  ])
+  if (person.error) throw person.error
+  if (approvers.error) throw approvers.error
+
+  const emails = await getAccountEmails(supabase, approvers.data)
+  if (emails.length === 0) {
+    return { sent: false, configured: true, reason: 'missing_approver_email' }
+  }
+
+  const values = {
+    user: profile.display_name || user.email || '?',
+    person: person.data.full_name
+  }
+  const url = `${appUrl}/dashboard`
+  const line = translate(defaultLocale, 'linkRequestLine', values)
+  const intro = translate(defaultLocale, 'linkRequestEmailIntro')
+  const button = translate(defaultLocale, 'linkRequestEmailButton')
+  // One email each, so approvers do not see each other's address.
+  // shortcut: Resend takes 100 emails per batch, split if approvers exceed that.
+  const response = await fetch('https://api.resend.com/emails/batch', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(
+      emails.map((email) => ({
+        from,
+        to: [email],
+        subject: translate(defaultLocale, 'linkRequestEmailSubject', values),
+        html: `
+    <div style="font-family:Arial,sans-serif;line-height:1.6;color:#292524;max-width:640px">
+      <p><strong>${escapeHtml(line)}</strong></p>
+      <p>${escapeHtml(intro)}</p>
+      <p>
+        <a href="${escapeHtml(url)}" style="display:inline-block;background:#d97706;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none">
+          ${escapeHtml(button)}
+        </a>
+      </p>
+    </div>
+  `,
+        text: `${line}\n\n${intro}\n${url}`
+      }))
+    ),
+    // The member is waiting for the profile page to save.
+    signal: AbortSignal.timeout(5000)
+  })
+  if (!response.ok) {
+    console.error(
+      'Resend rejected the link-request email:',
+      response.status,
+      await response.text()
+    )
+    return { sent: false, configured: true, reason: 'email_send_failed' }
+  }
   return { sent: true, configured: true }
 }
