@@ -1,5 +1,11 @@
 import type { TranslationKey } from '@/lib/i18n/messages'
-import type { PetitionRole, PetitionSection } from '@/utils/petitionList'
+import {
+  leadCount,
+  printSize,
+  splitColumns,
+  type PetitionRole,
+  type PetitionSection
+} from '@/utils/petitionList'
 
 // 'blood' only appears from great-grandchildren down, without a label.
 type LabelledRole = Exclude<PetitionRole, 'blood'>
@@ -62,33 +68,67 @@ export default function PetitionSheet({
     ]
   })
 
+  // Pieces that are never cut: a heading with its first names, then each
+  // remaining group. Real columns, because Safari ignores CSS columns in print.
+  const pieces = blocks.flatMap((b) => {
+    const lead = leadCount(b.groups.map((g) => g.names.length))
+    const rest = b.groups.slice(lead).map((g) => ({ title: '', groups: [g] }))
+    return [{ title: b.title, groups: b.groups.slice(0, lead) }, ...rest]
+  })
+  const heights = pieces.map(
+    (p) =>
+      (p.title ? 2.5 : 0) +
+      p.groups.reduce((sum, g) => sum + 0.2 + 1.5 * g.names.length, 0)
+  )
+  const { split, tallest } = splitColumns(heights)
+
   return (
-    <div className='gap-10 sm:columns-2 print:columns-2'>
-      {blocks.map((b) => (
-        <section key={b.title} className='mb-5 text-lg text-stone-900'>
-          <h2 className='font-serif font-semibold'>{b.title}:</h2>
-          {b.groups.map((g, i) => (
-            <div
+    <div
+      className='flex flex-col gap-x-10 text-lg leading-normal text-stone-900 sm:flex-row print:flex-row print:gap-x-6 print:text-(length:--sheet-size)'
+      style={
+        {
+          '--sheet-size': `${printSize(tallest)}pt`
+        } as React.CSSProperties
+      }>
+      {[pieces.slice(0, split), pieces.slice(split)].map((column, c) => (
+        <div key={c} className='min-w-0 flex-1'>
+          {column.map((p, i) => (
+            <section
               key={i}
-              className='mt-1 ml-5 flex break-inside-avoid items-center gap-3'>
-              <ul>
-                {g.names.map((name, j) => (
-                  <li key={j}>{name}</li>
-                ))}
-              </ul>
-              {g.note && (
-                <span
-                  className={
-                    g.names.length > 1
-                      ? '[align-content:center] self-stretch border-l border-stone-400 pl-2 text-base text-stone-600'
-                      : 'text-base text-stone-600'
-                  }>
-                  ({g.note})
-                </span>
+              className={
+                p.title && i > 0
+                  ? 'mt-[1em]'
+                  : c > 0 && i === 0
+                    ? 'mt-[1em] sm:mt-0 print:mt-0'
+                    : ''
+              }>
+              {p.title && (
+                <h2 className='font-serif font-semibold'>{p.title}:</h2>
               )}
-            </div>
+              {p.groups.map((g, k) => (
+                <div
+                  key={k}
+                  className='mt-[0.2em] ml-[1.1em] flex break-inside-avoid items-center gap-3 print:whitespace-nowrap'>
+                  <ul>
+                    {g.names.map((name, j) => (
+                      <li key={j}>{name}</li>
+                    ))}
+                  </ul>
+                  {g.note && (
+                    <span
+                      className={
+                        g.names.length > 1
+                          ? '[align-content:center] self-stretch border-l border-stone-400 pl-2 text-[0.9em] text-stone-600'
+                          : 'text-[0.9em] text-stone-600'
+                      }>
+                      ({g.note})
+                    </span>
+                  )}
+                </div>
+              ))}
+            </section>
           ))}
-        </section>
+        </div>
       ))}
     </div>
   )

@@ -1,6 +1,12 @@
 import { expect, test } from 'bun:test'
 
-import { petitionList, type PetitionPerson } from './petitionList'
+import {
+  leadCount,
+  petitionList,
+  printSize,
+  splitColumns,
+  type PetitionPerson
+} from './petitionList'
 
 const p = (
   id: string,
@@ -124,4 +130,19 @@ test('a son’s child is nội to the grandmother too; cousins who married are l
     { depth: 2, side: 'outer', groups: [{ role: 'female', names: ['B'] }] }
   ])
   expect(petitionList('missing', persons, rels)).toEqual([])
+})
+
+test('a heading keeps at least three names with it', () => {
+  expect(leadCount([1, 1, 3])).toBe(3)
+  expect(leadCount([1, 3, 2])).toBe(2)
+  expect(leadCount([5, 2])).toBe(1)
+  expect(leadCount([1, 1])).toBe(2)
+})
+
+test('columns are balanced and the size keeps them on one page', () => {
+  expect(splitColumns([4, 4, 4, 10])).toEqual({ split: 3, tallest: 12 })
+  expect(splitColumns([5])).toEqual({ split: 1, tallest: 5 })
+  expect(printSize(10)).toBe(13)
+  expect(printSize(62)).toBe(10)
+  expect(printSize(500)).toBe(7)
 })
