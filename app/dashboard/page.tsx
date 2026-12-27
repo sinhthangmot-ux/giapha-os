@@ -11,6 +11,7 @@ import {
   Info,
   ListOrdered,
   Network,
+  PenLine,
   Star,
   Users,
   type LucideIcon
@@ -109,6 +110,12 @@ export default async function DashboardLaunchpad() {
       description: t('ritualMenuDescription'),
       icon: Flower2,
       href: '/dashboard/ritual'
+    },
+    {
+      title: t('petitionTitle'),
+      description: t('petitionDescription'),
+      icon: PenLine,
+      href: '/dashboard/petition'
     },
     {
       title: t('statsPageTitle'),

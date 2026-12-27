@@ -73,6 +73,8 @@ export interface CustomEventRecord {
   recurrence?: CustomEventRecurrence | null
   /** Xôi hộc portions needed (0 = no duty list); missing before the migration. */
   portions?: number | null
+  /** How many of `portions` are paid in money instead of cooked. */
+  pay_portions?: number | null
   has_offerings?: boolean | null
 }
 

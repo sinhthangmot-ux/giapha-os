@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react'
 
+import FitName from '@/components/FitName'
 import { PersonNode } from '@/components/kinship/kinshipTypes'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { kinshipPath } from '@/utils/kinshipPath'
@@ -95,8 +96,10 @@ export default function KinshipPathTree({
                   color: '#292524'
                 }}>
                 <span className='truncate text-sm leading-tight font-semibold'>
-                  {path.steps[i] === 'spouse' ? '⚭ ' : ''}
-                  {p.full_name}
+                  <FitName
+                    prefix={path.steps[i] === 'spouse' ? '⚭ ' : ''}
+                    name={p.full_name}
+                  />
                 </span>
                 <span className='truncate text-xs leading-tight opacity-70'>
                   {p.birth_year ?? ''}

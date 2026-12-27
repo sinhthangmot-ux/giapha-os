@@ -33,7 +33,7 @@ export default async function EventRitualPage({
   const { data: event } = await supabase
     .from('custom_events')
     .select(
-      'id, name, event_date, location, portions, has_offerings, recurrence'
+      'id, name, event_date, location, portions, pay_portions, has_offerings, recurrence'
     )
     .eq('id', id)
     .maybeSingle()

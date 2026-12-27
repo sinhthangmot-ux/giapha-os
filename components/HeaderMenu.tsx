@@ -11,6 +11,7 @@ import {
   GitMerge,
   Info,
   Network,
+  PenLine,
   ScrollText,
   Settings,
   UserCircle,
@@ -81,6 +82,12 @@ export default function HeaderMenu() {
       icon: Flower2,
       label: t('ritualMenuTitle'),
       hover: 'hover:bg-rose-50 hover:text-rose-700'
+    },
+    {
+      href: '/dashboard/petition',
+      icon: PenLine,
+      label: t('petitionTitle'),
+      hover: 'hover:bg-amber-50 hover:text-amber-700'
     },
     {
       href: '/dashboard/stats',

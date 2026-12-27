@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import { memo } from 'react'
 
+import FitName from '@/components/FitName'
 import { useAvatarUrl } from '@/context/AvatarUrlContext'
 import { useMemberListView } from '@/context/useMemberListView'
 import { useI18n } from '@/lib/i18n/useI18n'
@@ -143,7 +144,7 @@ function PersonCard({ person }: PersonCardProps) {
         <PersonAvatar person={person} />
         <div className='min-w-0 flex-1'>
           <h3 className='truncate text-sm leading-tight font-semibold text-stone-900 group-hover:text-amber-700'>
-            {person.full_name}
+            <FitName name={person.full_name} />
           </h3>
           <p className='flex justify-between gap-2 text-xs leading-tight text-stone-600'>
             <span className='truncate'>

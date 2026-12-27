@@ -56,7 +56,11 @@ export default function CustomEventModal({
   const [recurrence, setRecurrence] = useState<CustomEventRecurrence>(
     toRecurrence(eventToEdit?.recurrence)
   )
-  const [portions, setPortions] = useState(eventToEdit?.portions ?? 0)
+  const [cookPortions, setCookPortions] = useState(
+    (eventToEdit?.portions ?? 0) - (eventToEdit?.pay_portions ?? 0)
+  )
+  const [payPortions, setPayPortions] = useState(eventToEdit?.pay_portions ?? 0)
+  const portions = cookPortions + payPortions
   const [hasOfferings, setHasOfferings] = useState(
     Boolean(eventToEdit?.has_offerings)
   )
@@ -96,6 +100,7 @@ export default function CustomEventModal({
       content,
       recurrence,
       portions,
+      payPortions,
       hasOfferings,
       dateMode,
       lunarDay,
@@ -121,7 +126,10 @@ export default function CustomEventModal({
         setLocation(eventToEdit.location || '')
         setContent(eventToEdit.content || '')
         setRecurrence(toRecurrence(eventToEdit.recurrence))
-        setPortions(eventToEdit.portions ?? 0)
+        setCookPortions(
+          (eventToEdit.portions ?? 0) - (eventToEdit.pay_portions ?? 0)
+        )
+        setPayPortions(eventToEdit.pay_portions ?? 0)
         setHasOfferings(Boolean(eventToEdit.has_offerings))
       } else {
         setName('')
@@ -129,7 +137,8 @@ export default function CustomEventModal({
         setLocation('')
         setContent('')
         setRecurrence('none')
-        setPortions(0)
+        setCookPortions(0)
+        setPayPortions(0)
         setHasOfferings(false)
       }
       setError(null)
@@ -175,7 +184,11 @@ export default function CustomEventModal({
         // without the columns still saves ordinary events.
         ...(canManageClan &&
         (portions > 0 || hasOfferings || eventToEdit?.portions != null)
-          ? { portions, has_offerings: hasOfferings }
+          ? {
+              portions,
+              pay_portions: payPortions,
+              has_offerings: hasOfferings
+            }
           : {})
       }
 
@@ -317,26 +330,43 @@ export default function CustomEventModal({
 
                   {canManageClan && (
                     <div className='space-y-3 rounded-xl border border-amber-200 bg-amber-50/50 p-3'>
-                      <label className='block'>
-                        <span className='mb-1 block text-sm font-medium text-stone-700'>
-                          {t('eventPortions')}
-                        </span>
-                        <input
-                          type='number'
-                          min={0}
-                          inputMode='numeric'
-                          className='w-32 rounded-xl border border-stone-200 bg-white px-3 py-2 text-base'
-                          value={portions}
-                          onChange={(e) =>
-                            setPortions(
-                              Math.max(0, Number(e.target.value) || 0)
-                            )
-                          }
-                        />
-                        <span className='mt-1 block text-xs text-stone-500'>
-                          {t('eventPortionsHint')}
-                        </span>
-                      </label>
+                      <div className='flex flex-wrap gap-4'>
+                        {(
+                          [
+                            [
+                              'eventCookPortions',
+                              cookPortions,
+                              setCookPortions
+                            ],
+                            ['eventPayPortions', payPortions, setPayPortions]
+                          ] as const
+                        ).map(([label, value, setValue]) => (
+                          <label key={label} className='block'>
+                            <span className='mb-1 block text-sm font-medium text-stone-700'>
+                              {t(label)}
+                            </span>
+                            <input
+                              type='number'
+                              min={0}
+                              step={1}
+                              inputMode='numeric'
+                              className='w-32 rounded-xl border border-stone-200 bg-white px-3 py-2 text-base'
+                              value={value}
+                              onChange={(e) =>
+                                setValue(
+                                  Math.max(
+                                    0,
+                                    Math.trunc(Number(e.target.value)) || 0
+                                  )
+                                )
+                              }
+                            />
+                          </label>
+                        ))}
+                      </div>
+                      <p className='text-xs text-stone-500'>
+                        {t('eventPortionsHint', { count: portions })}
+                      </p>
                       <label className='flex items-center gap-3'>
                         <input
                           type='checkbox'

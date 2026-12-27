@@ -31,6 +31,7 @@ export interface CustomEventPayload {
   content: string | null
   recurrence?: CustomEventRecurrence
   portions?: number
+  pay_portions?: number
   has_offerings?: boolean
 }
 

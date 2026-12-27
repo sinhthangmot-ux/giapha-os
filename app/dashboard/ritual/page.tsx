@@ -35,7 +35,7 @@ export default async function RitualListPage({
       supabase
         .from('custom_events')
         .select(
-          'id, name, event_date, location, portions, has_offerings, recurrence'
+          'id, name, event_date, location, portions, pay_portions, has_offerings, recurrence'
         )
         .or('portions.gt.0,has_offerings.eq.true')
         .order('id')
@@ -125,11 +125,15 @@ export default async function RitualListPage({
             ) : (
               <>
                 <p className='mt-1 text-sm text-stone-600'>
-                  {r.duties.length}/{r.event.portions} · {t('dutyCook')}{' '}
-                  {r.cooks} · {t('dutyPay')} {r.pays} · {t('dutyDone')} {r.done}
-                  {r.missing > 0 && (
+                  {t('dutyCook')} {r.needs.cook.have}/{r.needs.cook.need} ·{' '}
+                  {t('dutyPay')} {r.needs.pay.have}/{r.needs.pay.need} ·{' '}
+                  {t('dutyDone')} {r.done}
+                  {r.needs.cook.missing + r.needs.pay.missing > 0 && (
                     <span className='ml-2 font-medium text-amber-700'>
-                      {t('dutyMissing', { count: r.missing })}
+                      {t('dutyMissing', {
+                        cook: r.needs.cook.missing,
+                        pay: r.needs.pay.missing
+                      })}
                     </span>
                   )}
                 </p>

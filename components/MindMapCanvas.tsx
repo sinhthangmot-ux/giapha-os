@@ -4,6 +4,7 @@ import { Minus, Plus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import { GenerationSeal } from '@/components/CardMarks'
+import FitName from '@/components/FitName'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { Person } from '@/types'
 import { EXPORT_IGNORE_PROPS } from '@/utils/exportFilter'
@@ -198,7 +199,7 @@ export default function MindMapCanvas({
                   <span
                     className='truncate text-sm leading-tight font-semibold'
                     style={{ color: '#292524' }}>
-                    {person.full_name}
+                    <FitName sealed name={person.full_name} />
                   </span>
                   {(person.birth_year || data.spouses.length > 0) && (
                     <span
@@ -208,14 +209,14 @@ export default function MindMapCanvas({
                       {data.spouses.map((sp) => (
                         <span
                           key={sp.person.id}
-                          className='truncate font-semibold'
+                          className='min-w-0 flex-1 font-semibold'
                           style={{
                             color: colorOfPerson({
                               ...sp.person,
                               is_in_law: true
                             })
                           }}>
-                          ⚭ {sp.person.full_name}
+                          <FitName prefix='⚭ ' name={sp.person.full_name} />
                         </span>
                       ))}
                     </span>
