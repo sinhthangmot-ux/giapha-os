@@ -8,10 +8,24 @@ export interface Profile {
   is_active: boolean
   display_name?: string | null
   person_id?: string | null
+  /** Person they say they are, waiting for approval. */
+  requested_person_id?: string | null
   /** Elder (bô lão): confirms joined members, assigns duties, records offerings. */
   is_elder?: boolean | null
   created_at: string
   updated_at: string
+}
+
+/** A row of the `list_link_requests` database function. */
+export interface LinkRequest {
+  user_id: string
+  email: string | null
+  display_name: string | null
+  person_id: string
+  person_name: string
+  birth_year: number | null
+  /** Who the account is linked to now, when it asks to change. */
+  current_name: string | null
 }
 
 export interface AdminUserData {

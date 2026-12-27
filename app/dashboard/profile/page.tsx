@@ -32,7 +32,11 @@ export default async function ProfilePage() {
         </p>
         <ProfileForm
           initialName={profile.display_name ?? ''}
-          initialPersonId={profile.person_id ?? null}
+          initialPersonId={
+            profile.requested_person_id ?? profile.person_id ?? null
+          }
+          approvedPersonId={profile.person_id ?? null}
+          isAdmin={profile.role === 'admin'}
           persons={persons ?? []}
         />
       </div>

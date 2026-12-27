@@ -28,11 +28,19 @@ export default function PetitionShareButton({ title }: { title: string }) {
     try {
       const files: File[] = []
       for (const el of document.querySelectorAll<HTMLElement>(PAGE)) {
-        const blob = await toBlob(el, {
+        // A copy off screen, wide enough for two columns on any phone.
+        const frame = document.createElement('div')
+        frame.dataset.capture = ''
+        frame.setAttribute('aria-hidden', 'true')
+        frame.style.cssText = 'position:fixed;top:0;left:-10000px;width:720px'
+        const copy = el.cloneNode(true) as HTMLElement
+        frame.append(copy)
+        document.body.append(frame)
+        const blob = await toBlob(copy, {
           backgroundColor: '#ffffff',
           pixelRatio: 2,
           style: { margin: '0', transform: 'none' }
-        })
+        }).finally(() => frame.remove())
         if (!blob) throw new Error('No image')
         const name = `danh-sach-ghi-so-${files.length + 1}.png`
         files.push(new File([blob], name, { type: 'image/png' }))

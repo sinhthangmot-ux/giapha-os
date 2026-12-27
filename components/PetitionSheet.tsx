@@ -94,7 +94,7 @@ export function SheetColumns({ blocks }: { blocks: SheetBlock[] }) {
 
   return (
     <div
-      className='flex flex-col gap-x-10 text-lg leading-normal text-stone-900 sm:flex-row print:flex-row print:gap-x-6 print:text-(length:--sheet-size)'
+      className='flex flex-col gap-x-10 text-lg leading-normal text-stone-900 in-data-capture:flex-row sm:flex-row print:flex-row print:gap-x-6 print:text-(length:--sheet-size)'
       style={
         {
           '--sheet-size': `${printSize(tallest)}pt`
@@ -109,7 +109,7 @@ export function SheetColumns({ blocks }: { blocks: SheetBlock[] }) {
                 p.title && i > 0
                   ? 'mt-[1em]'
                   : c > 0 && i === 0
-                    ? 'mt-[1em] sm:mt-0 print:mt-0'
+                    ? 'mt-[1em] in-data-capture:mt-0 sm:mt-0 print:mt-0'
                     : ''
               }>
               {p.title && (
