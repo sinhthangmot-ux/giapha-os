@@ -195,11 +195,6 @@ export async function updateMyProfile(
   if (!user) return { error: t('userAdminAccessDenied') }
 
   const supabase = await getSupabase()
-  const { data: before } = await supabase
-    .from('profiles')
-    .select('requested_person_id')
-    .eq('id', user.id)
-    .maybeSingle()
   const { error } = await supabase.rpc('set_profile_link', {
     target_user_id: user.id,
     new_display_name: displayName,
@@ -215,9 +210,8 @@ export async function updateMyProfile(
     }
   }
 
-  // One email per open request: saving again or picking someone else while it
-  // waits sends nothing. A failed email never fails the save.
-  if (personId && !before?.requested_person_id) {
+  // A failed email never fails the save.
+  if (personId) {
     try {
       await notifyApproversOfLinkRequest(user)
     } catch (notifyError) {

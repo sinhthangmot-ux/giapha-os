@@ -261,8 +261,19 @@ export async function notifyAdminOfPendingUser({
   return { sent: true, configured: true }
 }
 
+// The member picks the display name, so it must not carry a link or forge extra
+// lines in the email. The account email next to it is the verified identity.
+function requesterLabel(displayName: string | null, email: string) {
+  const name = (displayName || '').replace(/[\p{C}\s]+/gu, ' ').trim()
+  const looksLikeLink = /:\/\/|www\.|[^\s.]\.[a-z]{2,}/i.test(name)
+  return name && !looksLikeLink ? `${name} (${email})` : email
+}
+
+const LINK_REQUEST_EMAIL_INTERVAL_MS = 24 * 60 * 60 * 1000
+
 // Mails everyone who may approve who an account is in the tree: the same people
-// as public.can_approve_links(), minus the member who asks.
+// as public.can_approve_links(), minus the member who asks. At most one email per
+// member per day, however often the request is changed or withdrawn.
 export async function notifyApproversOfLinkRequest(
   user: SignedInUser
 ): Promise<NotificationResult> {
@@ -309,8 +320,23 @@ export async function notifyApproversOfLinkRequest(
     return { sent: false, configured: true, reason: 'missing_approver_email' }
   }
 
+  // Claimed in one UPDATE before sending, so parallel saves send one email.
+  const now = Date.now()
+  const { data: claimed, error: claimError } = await supabase
+    .from('profiles')
+    .update({ link_request_notified_at: new Date(now).toISOString() })
+    .eq('id', user.id)
+    .or(
+      `link_request_notified_at.is.null,link_request_notified_at.lt.${new Date(now - LINK_REQUEST_EMAIL_INTERVAL_MS).toISOString()}`
+    )
+    .select('id')
+  if (claimError) throw claimError
+  if (!claimed?.length) {
+    return { sent: false, configured: true, reason: 'already_notified' }
+  }
+
   const values = {
-    user: profile.display_name || user.email || '?',
+    user: requesterLabel(profile.display_name, user.email || '?'),
     person: person.data.full_name
   }
   const url = `${appUrl}/dashboard`
@@ -353,6 +379,11 @@ export async function notifyApproversOfLinkRequest(
       response.status,
       await response.text()
     )
+    // Nothing was sent: let the next save try again.
+    await supabase
+      .from('profiles')
+      .update({ link_request_notified_at: null })
+      .eq('id', user.id)
     return { sent: false, configured: true, reason: 'email_send_failed' }
   }
   return { sent: true, configured: true }

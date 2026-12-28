@@ -443,13 +443,18 @@ describe('notifyAdminIfPending', () => {
 
 describe('notifyApproversOfLinkRequest', () => {
   let requested: string | null
+  let name: string
+  let claimed: { id: string }[]
   beforeEach(() => {
     requested = 'p1'
+    name = 'Bình'
+    claimed = [{ id: 'u1' }]
     respond = (call) => {
       if (call.table === 'persons') return { data: { full_name: 'Vũ <An>' } }
+      if (call.op === 'update') return { data: claimed }
       if (call.single)
         return {
-          data: { display_name: 'Bình', requested_person_id: requested }
+          data: { display_name: name, requested_person_id: requested }
         }
       return { data: [{ id: 'a1' }, { id: 'a2' }] }
     }
@@ -463,7 +468,9 @@ describe('notifyApproversOfLinkRequest', () => {
       ['one@example.com'],
       ['two@example.com']
     ] as never)
-    expect(batch[0].subject).toBe('Chờ duyệt: Bình nhận là Vũ <An>')
+    expect(batch[0].subject).toBe(
+      'Chờ duyệt: Bình (new@example.com) nhận là Vũ <An>'
+    )
     expect(batch[0].html).toContain('Vũ &lt;An&gt;')
     expect(batch[0].text).toContain('https://tree.example.com/dashboard')
     const approvers = calls.find((c) => c.table === 'profiles' && !c.single)
@@ -484,10 +491,36 @@ describe('notifyApproversOfLinkRequest', () => {
     expect(sent).toHaveLength(0)
   })
 
-  test('reports a refusal by Resend', async () => {
+  test('sends nothing when an email went out in the last day', async () => {
+    claimed = []
+    expect((await notifyApproversOfLinkRequest(user)).reason).toBe(
+      'already_notified'
+    )
+    expect(sent).toHaveLength(0)
+  })
+
+  test('always names the account email and drops a name that is a link', async () => {
+    const subjects = []
+    for (name of ['An\r\nBcc: x', 'evil.com/login', 'https://a', 'Đức. Sơn']) {
+      await notifyApproversOfLinkRequest(user)
+      const batch = sent.at(-1)?.body as unknown as Record<string, string>[]
+      subjects.push(batch[0].subject.split(' nhận là')[0])
+    }
+    expect(subjects).toEqual([
+      'Chờ duyệt: An Bcc: x (new@example.com)',
+      'Chờ duyệt: new@example.com',
+      'Chờ duyệt: new@example.com',
+      'Chờ duyệt: Đức. Sơn (new@example.com)'
+    ])
+  })
+
+  test('reports a refusal by Resend and frees the daily slot', async () => {
     fetchStatus = 422
     expect((await notifyApproversOfLinkRequest(user)).reason).toBe(
       'email_send_failed'
     )
+    expect(calls.findLast((c) => c.op === 'update')?.payload).toEqual({
+      link_request_notified_at: null
+    })
   })
 })
