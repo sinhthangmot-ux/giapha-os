@@ -95,17 +95,8 @@ mock.module('@/utils/supabase/queries', () => ({
   getUser: async () => currentUser,
   getProfile: async () => currentProfile,
   getPersonById: async () => ({ person: null, error: null }),
-  getSupabase: async () => ({
-    rpc,
-    from: (table: string) =>
-      fakeSupabase(() => ({
-        data: { requested_person_id: requestedBefore }
-      })).client.from(table)
-  })
+  getSupabase: async () => ({ rpc })
 }))
-
-// The person the signed-in account already waits for, read before a save.
-let requestedBefore: string | null = null
 
 // The service-role client of the approval email: one administrator and a
 // user_approval_requests table that keeps the request of the first email.
@@ -334,7 +325,7 @@ describe('notifyAdminIfAccountPending', () => {
 })
 
 describe('updateMyProfile', () => {
-  test('tells approvers only of a new request, and saves even if that fails', async () => {
+  test('tells approvers only when a person is chosen, and saves without an email', async () => {
     // Without Resend settings the notifier warns once per attempt.
     const savedKey = process.env.RESEND_API_KEY
     delete process.env.RESEND_API_KEY
@@ -342,9 +333,6 @@ describe('updateMyProfile', () => {
     currentUser = { id: 'u1', email: 'new@example.com' }
     rpcResult = { error: null }
     try {
-      requestedBefore = 'p1'
-      expect(await updateMyProfile('An', 'p2')).toEqual({ success: true })
-      requestedBefore = null
       expect(await updateMyProfile('An', null)).toEqual({ success: true })
       expect(warn).toHaveBeenCalledTimes(0)
       expect(await updateMyProfile('An', 'p2')).toEqual({ success: true })
