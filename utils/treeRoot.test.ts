@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'bun:test'
 
+import type { Person } from '@/types'
 import {
   pickDefaultRootId,
   resolveRootId,
   ROOT_STORAGE_KEY,
+  rootSteps,
   saveChosenRoot,
   savedRootAction
 } from '@/utils/treeRoot'
@@ -172,5 +174,56 @@ describe('savedRootAction', () => {
       forget: true
     })
     expect(savedRootAction(null, null, null, exists)).toBeNull()
+  })
+})
+
+describe('rootSteps', () => {
+  const people = new Map(
+    [
+      ['father', 'male', 1],
+      ['mother', 'female', null],
+      ['eldest', 'male', 1],
+      ['second', 'male', 2],
+      ['third', 'male', 3],
+      ['grandkid2', 'male', 1],
+      ['grandkid3', 'male', 1]
+    ].map(([id, gender, birth_order]) => [
+      id as string,
+      { id, gender, birth_order } as Person
+    ])
+  )
+  const rels = [
+    child('mother', 'eldest'),
+    child('father', 'eldest'),
+    child('father', 'third'),
+    child('father', 'second'),
+    child('second', 'grandkid2'),
+    child('third', 'grandkid3')
+  ]
+
+  it('goes up to the father and stops at the top', () => {
+    expect(rootSteps('eldest', people, rels).up).toBe('father')
+    expect(rootSteps('father', people, rels).up).toBeNull()
+  })
+
+  it('goes down to the eldest child who has children', () => {
+    expect(rootSteps('father', people, rels).down).toBe('second')
+    expect(rootSteps('grandkid2', people, rels).down).toBeNull()
+  })
+
+  it('goes down towards the viewer, but first back the way it came', () => {
+    expect(rootSteps('father', people, rels, [], 'grandkid3').down).toBe(
+      'third'
+    )
+    expect(
+      rootSteps('father', people, rels, ['eldest'], 'grandkid3').down
+    ).toBe('eldest')
+  })
+
+  it('ends when the data holds a loop', () => {
+    const loop = [...rels, child('grandkid3', 'father')]
+    expect(rootSteps('father', people, loop, [], 'grandkid3').down).toBe(
+      'third'
+    )
   })
 })

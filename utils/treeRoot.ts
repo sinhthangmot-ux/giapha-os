@@ -1,5 +1,7 @@
 import { Person, Relationship } from '@/types'
 
+import { compareBirth } from './compareBirth'
+
 type RootPerson = Pick<Person, 'id' | 'generation' | 'is_in_law' | 'birth_year'>
 type RootRelationship = Pick<Relationship, 'type' | 'person_b'>
 
@@ -86,4 +88,50 @@ export function savedRootAction(
 ): { restore: string } | { forget: true } | null {
   if (urlRootId || currentRootId || !savedRootId) return null
   return exists(savedRootId) ? { restore: savedRootId } : { forget: true }
+}
+
+/**
+ * Where the Up and Down buttons lead from the current root. Up is the father
+ * (or the mother when no father is recorded). Down goes back the way the user
+ * came up, else towards the viewer, else to the eldest child who has children.
+ */
+export function rootSteps(
+  currentId: string,
+  personsMap: ReadonlyMap<string, Person>,
+  relationships: Pick<Relationship, 'type' | 'person_a' | 'person_b'>[],
+  trail: string[] = [],
+  viewerId?: string | null
+): { up: string | null; down: string | null } {
+  const parents = new Map<string, Person[]>()
+  const children = new Map<string, Person[]>()
+  const add = (map: Map<string, Person[]>, key: string, person: Person) => {
+    const list = map.get(key)
+    if (list) list.push(person)
+    else map.set(key, [person])
+  }
+  for (const r of relationships) {
+    if (r.type === 'marriage') continue
+    const parent = personsMap.get(r.person_a)
+    const child = personsMap.get(r.person_b)
+    if (!parent || !child) continue
+    add(parents, child.id, parent)
+    add(children, parent.id, child)
+  }
+
+  const above = parents.get(currentId) ?? []
+  const up = above.find((p) => p.gender === 'male') ?? above[0]
+
+  const kids = [...(children.get(currentId) ?? [])].sort(compareBirth)
+  const viewerLine = new Set<string>(viewerId ? [viewerId] : [])
+  // A Set also visits what is added while looping, and never twice.
+  for (const id of viewerLine) {
+    for (const p of parents.get(id) ?? []) viewerLine.add(p.id)
+  }
+  const down =
+    kids.find((k) => k.id === trail.at(-1)) ??
+    kids.find((k) => viewerLine.has(k.id)) ??
+    kids.find((k) => children.has(k.id)) ??
+    kids[0]
+
+  return { up: up?.id ?? null, down: down?.id ?? null }
 }

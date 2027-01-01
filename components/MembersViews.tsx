@@ -92,7 +92,13 @@ export default function MembersViews({
       <main className='flex flex-1 flex-col overflow-auto bg-stone-50/50'>
         {persons.length > 0 && activeRootId && (
           <div className='relative z-20 mx-auto flex w-full max-w-7xl flex-col flex-wrap items-center gap-2 px-4 pt-2 pb-1 sm:flex-row sm:justify-between sm:px-4 lg:px-5'>
-            <RootSelector persons={persons} currentRootId={activeRootId} />
+            <RootSelector
+              persons={persons}
+              personsMap={personsMap}
+              relationships={relationships}
+              currentRootId={activeRootId}
+              viewerPersonId={viewerPersonId}
+            />
             <div
               id='tree-toolbar-portal'
               className='flex flex-wrap items-center justify-center gap-2'
